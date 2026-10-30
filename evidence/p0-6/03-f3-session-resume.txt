@@ -1,0 +1,27 @@
+=== F-3 FIX EVIDENCE: resume from last saved step - Fri Oct 30 17:56:30 UTC 2026 ===
+
+--- design ---
+SessionResume.firstIncompleteStepIndex (pure, domain/engine/SessionResume.kt)
+derives the landing step from saved DB data: first step without a result.
+Step order: warm-up -> exercises -> game -> cool-down -> fatigue.
+restartSession() (TrainingRepository) clears step results ONLY on explicit
+user action behind a confirmation dialog ('شروع دوباره' in SessionScreen).
+Abrupt kills keep progress: autosave per step + position derived from DB.
+
+--- SessionResumeTest (pure logic) ---
+tests=9 failures=0 errors=0
+  PASS: game played lands on the cool-down
+  PASS: warm-up saved lands on the first exercise
+  PASS: plan without a game skips its slot
+  PASS: all exercises saved with game not played land on the game step
+  PASS: nothing saved lands on step 0 - the warm-up
+  PASS: partially saved exercises land on the first missing one
+  PASS: extra unknown saved ids do not shift the position
+  PASS: everything but fatigue lands on the final step
+  PASS: null warm-up or cool-down never crash the computation
+
+--- SessionResumeFlowTest (real file-backed Room DB) ---
+tests=3 failures=0 errors=0
+  PASS: resume then complete keeps every result and closes the session
+  PASS: conscious restart clears step results and lands back on step 0
+  PASS: abrupt exit keeps saved results and reopening lands on the first missing step

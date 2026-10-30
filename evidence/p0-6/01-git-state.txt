@@ -1,0 +1,52 @@
+=== P0-6 STAGE 1 - GIT STATE - 2026-10-30 17:31:50 UTC ===
+
+$ git status
+On branch audit-fixes
+Your branch is up to date with 'origin/audit-fixes'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	evidence/p0-6/
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+$ git rev-parse HEAD
+ee359e212d3383e3ccf9eda8edaa54b03df693e5
+
+$ git rev-parse origin/audit-fixes
+ee359e212d3383e3ccf9eda8edaa54b03df693e5
+
+$ git rev-parse origin/main
+6d8c3b8727b661c4adf31ea2185513066d26917a
+
+$ git log --oneline origin/main..origin/audit-fixes
+ee359e2 audit(review): independent final review of audit-fixes - 12 findings-free P0s re-verified, Actions:read blocker documented, device tests NOT TESTED, verdict NOT-READY-until-Actions-green+device-test
+e6c5dda chore(evidence): final re-verification log after sandbox restart (72/72 tests, lint 0 errors, both APKs re-signed & verified)
+88092e5 docs: audit-fixes report (18 deliverables), content review, device-test declaration + evidence
+441ee9d docs(evidence): initial repository state report before audit fixes
+83cf0f3 fix(lint): UnrememberedMutableState in MotionDiagram - zero lint errors
+7e0ed15 test(scenarios): real end-to-end scenario coverage + fixes found by them (P1)
+3e061ed fix(build)!: secure release signing separated from debug key (P0) + v1.0.1
+4f3af44 feat(settings): real sound effects + removal of cosmetic toggles (P1)
+17c1b88 test(db): end-to-end migration tests - upgrade 1->3 keeps every user datum (P0)
+fe1db78 fix(animations): ZONE elements render with their JSON w/h at every screen size (P1)
+1fd4914 fix(content): activity-appropriate safety warnings + solo variants for every game (P0)
+0a1ba23 feat(environments)!: support HOME and FIELD at the same time (P0)
+d5bc1d2 fix(assessment)!: score 0 is a real assessment, distinct from never-assessed (P0)
+1b579d6 chore(db): enable Room schema export at version 1 as migration baseline
+
+$ git rev-list --left-right --count origin/main...origin/audit-fixes
+0	14
+
+$ git tag -l (local) / ls-remote tags (remote)
+v1.0.0
+6d8c3b8727b661c4adf31ea2185513066d26917a	refs/tags/v1.0.0
+
+=== CHECKS ===
+ee359e2 on local?  YES
+ee359e2 == origin/audit-fixes?  YES
+origin/audit-fixes HEAD is ee359e2?  YES
+origin/main unchanged (6d8c3b8)?  YES
+tag v1.0.0 still at main?  YES
+
+DISCREPANCIES: none found

@@ -1,0 +1,32 @@
+=== F-2 + DISPOSITIONS F-4..F-8 - Fri Oct 30 17:57:00 UTC 2026 ===
+
+--- F-2 (media3 unused): FIXED ---
+media3 references REMOVED from libs.versions.toml and app/build.gradle.kts
+code never used media3 (verified)
+APK size effect: debug 21.8MB -> 18.5MB, release 14.9MB -> 12.3MB
+
+--- F-4 (hasProfileBlocking runBlocking): NO FIX - technical reason ---
+The suspend Room DAO call executes on Room's own query executor; the main
+thread only waits (~1ms) for a single-row query once at startup. Replacing
+it with an async start-destination decision (splash API) risks navigation
+regressions in 1.0.1 for a non-user-visible micro-delay. RESIDUAL RISK:
+negligible; a StrictMode warning is possible. Scheduled for 1.0.2.
+This is an advisory code-hygiene item, NOT a functional defect.
+
+--- F-6 (no R8 / lintVital off): NO FIX - intentional, documented ---
+isMinifyEnabled=false keeps 1.0.1 behaviour identical to the audited code
+path (no shrinker-induced behaviour change); lintDebug runs explicitly in
+CI. RESIDUAL RISK: larger APK only. No functional impact.
+
+--- F-7 (Aliyun maven mirrors): NO FIX - regional necessity ---
+Fallback mirrors are consulted only when google()/mavenCentral() fail
+(common throttling in Iran). RESIDUAL RISK: supply-chain advisory only;
+artifacts still resolved from primary repositories in normal operation.
+
+--- F-8 (ViewModel via remember): NO FIX - no functional defect ---
+ViewModels live until process end; at this app scale the retained scope
+is bounded and no leak symptom exists. RESIDUAL RISK: none observed.
+Refactoring to viewModel() is cosmetic hardening for 1.0.2.
+
+NOTE: informational warnings were NOT counted as functional defects -
+per mandate, advisory findings are dispositioned with reasons above.

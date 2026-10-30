@@ -1,0 +1,38 @@
+=== P0-6 STAGE 6 - GITHUB ACTIONS VERIFICATION - Fri Oct 30 17:57:44 UTC 2026 ===
+
+Commits whose Actions run must be verified:
+  1567d01 (code fixes) - pushed Fri Oct 30 17:57:44 UTC 2026
+  <final evidence commit> - will follow; same workflow, re-probe advised
+
+--- probe: actions runs for branch audit-fixes ---
+{
+  "message": "Resource not accessible by personal access token",
+  "documentation_url": "https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository",
+  "status": "403"
+}
+
+HTTP_CODE:403
+
+--- probe: check-runs for 1567d01 ---
+{
+  "message": "Resource not accessible by personal access token",
+  "documentation_url": "https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference",
+  "status": "403"
+}
+
+HTTP_CODE:403
+
+=== RESULT: Actions:read permission is MISSING on the current token ===
+Both endpoints answer 403 'Resource not accessible by personal access token'.
+STATUS: NOT VERIFIED - local simulation is NOT accepted as a substitute.
+
+=== EXACT MINIMAL ACCESS REQUEST (for the owner) ===
+Repo:    aresmaeily2/SUCCER-COOCH
+Scope:   Repository permissions -> Actions: Read-only
+Where:   GitHub -> Settings -> Developer settings -> Fine-grained personal
+         access tokens -> (the token used for this workspace) ->
+         Repository access: only this repo -> Permissions -> Actions: Read-only
+         -> Update token. No write scope, no secrets scope is needed.
+Then:    re-run this probe (or open the Actions tab) for the FINAL commit
+         SHA of this mission and record workflow name, run time, result,
+         failed jobs and error logs here.

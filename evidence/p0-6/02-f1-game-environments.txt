@@ -1,0 +1,42 @@
+=== F-1 FIX EVIDENCE: game environment filter - Fri Oct 30 17:56:22 UTC 2026 ===
+
+--- content re-validation (tools/validate_content.py) ---
+WARNING: week 3 session C: game g-w3 not playable in HOME and no same-skill HOME game exists - it is removed with a warning in HOME sessions
+WARNING: week 9 session C: game g-w9 not playable in HOME and no same-skill HOME game exists - it is removed with a warning in HOME sessions
+WARNING: week 12 session C: game g-w12 not playable in HOME and no same-skill HOME game exists - it is removed with a warning in HOME sessions
+Content pack: 8 skills, 20 lessons, 42 exercises, 10 assessments, 10 games, 30 animations, 12 plan weeks
+VALID: content pack passed all checks
+
+--- categorization (from real space requirements in setup/rules) ---
+g-w1 (week 1, skill s0, planned week 1): HOME+FIELD | same-skill HOME alternative: none
+g-w3 (week 3, skill s2, planned week 3): FIELD | same-skill HOME alternative: none
+g-w4 (week 4, skill s4, planned week 4): FIELD | same-skill HOME alternative: g-w8
+g-w5 (week 5, skill s3, planned week 5): HOME+FIELD | same-skill HOME alternative: none
+g-w6 (week 6, skill s3, planned week 6): FIELD | same-skill HOME alternative: g-w5
+g-w7 (week 7, skill s3, planned week 7): FIELD | same-skill HOME alternative: g-w5
+g-w8 (week 8, skill s4, planned week 8): HOME+FIELD | same-skill HOME alternative: none
+g-w9 (week 9, skill s5, planned week 9): FIELD | same-skill HOME alternative: none
+g-w11 (week 11, skill s6, planned week 11): HOME+FIELD | same-skill HOME alternative: none
+g-w12 (week 12, skill s7, planned week 12): FIELD | same-skill HOME alternative: none
+
+--- backward compatibility rule ---
+GameScenario.environments defaults to [HOME, FIELD]: JSON records without
+the field parse as playable-everywhere and are NEVER dropped (both model
+default and dedicated unit test).
+
+--- GameEnvironmentTest results ---
+tests=7 failures=0 errors=0
+  PASS: real content pack - every game has non-empty valid environments
+  PASS: home context - without a same-skill alternative the game is dropped with a warning
+  PASS: field context - a home-only game would be replaced or dropped the same way
+  PASS: old content without environments field defaults to both and is never dropped
+  PASS: home context - same-skill home game replaces the field-only game
+  PASS: both-context game is never touched by the environment filter
+  PASS: real content pack - field-only planned games never reach a HOME plan
+
+--- validator hard rules added ---
+app/src/main/java/com/footballiq/kids/domain/content/ContentValidator.kt:30:            // P0-6 fix (F-1): games must declare where they can actually run.
+app/src/main/java/com/footballiq/kids/domain/engine/PlanGenerator.kt:71:        // P0-6 fix (F-1): the session context is known before any content is
+app/src/main/java/com/footballiq/kids/domain/engine/PlanGenerator.kt:88:        // P0-6 fix (F-1): candidates must be playable in the session context AND
+app/src/main/java/com/footballiq/kids/domain/engine/PlanGenerator.kt:101:        // P0-6 fix (F-1): a field-only game is never presented as a home game
+app/src/main/java/com/footballiq/kids/domain/engine/PlanGenerator.kt:199:     * P0-6 fix (F-1): alternative game playable in the given environment.

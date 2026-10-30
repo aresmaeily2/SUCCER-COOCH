@@ -1,0 +1,46 @@
+=== F-5 SECURITY REVIEW: parent PIN storage - Fri Oct 30 17:56:46 UTC 2026 ===
+
+--- answers to the mandated review questions (based on REAL code) ---
+1) plain text storage?        NO - it was an UNSALTED SHA-256 hex hash
+                              (before this fix), never plain text.
+2) hashing used?              YES, but weak before: SHA-256 without salt.
+3) independent random salt?   NO before -> YES now: 16-byte SecureRandom
+                              salt per record, PBKDF2WithHmacSHA256,
+                              120,000 iterations, 256-bit key.
+4) offline attack resistance? RESISTANT NOW: salted key stretching makes
+                              precomputation/rainbow tables useless;
+                              per-record salt defeats parallel guesses.
+                              (Before: unsalted sha256 of a 4-digit pin =
+                              trivially brute-forceable offline.)
+5) failed-attempt limit/delay? YES NOW: 3 failures -> 30s lockout; every
+                              further failure restarts the window; success
+                              resets the counter (checkParentPin).
+
+--- migration safety (no lockout, no lost access) ---
+Legacy record = bare 64-hex sha256. verifyPin() accepts it in constant
+time; after the FIRST successful legacy verification the record is
+transparently re-stored in v2 salted format. A crash mid-migration leaves
+the legacy record intact and verifiable. No PIN is asked twice, nothing
+expires, no data is deleted. Unknown formats never verify (fail closed)
+but can only appear from manual tampering.
+
+--- scope note (honest) ---
+The parent area UI opens via a MATH QUESTION child-lock (ParentScreen),
+not via this PIN API - the PIN API is a stored credential path used by
+tests and ready for future wiring; both remain unchanged behaviourally.
+
+--- tests (synthetic PINs only; no real credential anywhere) ---
+SettingsPinSecurityTest: tests=7 failures=0 errors=0
+  PASS: lockout expires and a successful verification resets the counter
+  PASS: no pin configured unlocks without storing anything
+  PASS: three wrong attempts lock verification for the timeout window
+  PASS: unknown hash format never verifies
+  PASS: legacy unsalted record still verifies and upgrades transparently
+  PASS: legacy record with wrong pin never upgrades
+  PASS: pin is stored as versioned salted record - not plain text, not old sha256
+SettingsSoundTest: tests=5 failures=0 errors=0
+  PASS: sound manager gates playback on the persisted setting
+  PASS: sound off persists and survives a reload
+  PASS: settings model has no cosmetic music or notification toggles
+  PASS: parent pin is salted-hashed and verified
+  PASS: wipeAll clears stored settings
