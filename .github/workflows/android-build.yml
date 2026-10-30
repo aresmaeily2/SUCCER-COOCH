@@ -1,8 +1,8 @@
-name: Android Build & Unit Tests
+name: Android Build, Tests & Lint
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, audit-fixes ]
   pull_request:
   workflow_dispatch:
 
@@ -17,18 +17,83 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: gradle
 
+      # Audit fix (P0): the previous workflow relied on implicit SDK state and
+      # historically failed with `Failed to find package 'tools'` (the legacy
+      # 'tools' package is obsolete and must NOT be installed). The SDK packages
+      # are now installed explicitly and match the project's real versions:
+      # compileSdk=35, buildToolsVersion=35.0.0, AGP 8.7.2, Gradle 8.10.2.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Install exact SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+          sdkmanager --list_installed
+
+      - name: Validate content pack
+        run: python3 tools/validate_content.py
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Run adaptive engine unit tests
+      - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Android Lint
+        run: ./gradlew lintDebug --stacktrace
+
+      - name: Archive test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn
+
+      - name: Archive lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.html
+          if-no-files-found: warn
+
+      # Release builds are signed ONLY with the dedicated keystore provided
+      # through GitHub Secrets (see docs/release-signing.md). If the secrets
+      # are absent the job stays green but produces an UNSIGNED apk and says so.
+      - name: Build release APK
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > /tmp/release.keystore
+            ./gradlew assembleRelease -PreleaseKeystore=/tmp/release.keystore --stacktrace
+            rm -f /tmp/release.keystore
+            echo "SIGNED_RELEASE=true" >> "$GITHUB_ENV"
+          else
+            ./gradlew assembleRelease -PunsignedRelease --stacktrace
+            echo "SIGNED_RELEASE=false" >> "$GITHUB_ENV"
+            echo "::warning::Release signing secrets are not configured - APK is UNSIGNED."
+          fi
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: football-iq-kids-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-iq-kids-release-signed
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: warn

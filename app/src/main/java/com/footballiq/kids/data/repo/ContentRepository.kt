@@ -111,6 +111,22 @@ class ContentRepository(private val context: Context) {
         pack.animations.forEach { a ->
             a.correctsErrorOf?.let { if (it !in animationIds) errors.add("animation ${a.id}: unknown correctsErrorOf $it") }
         }
+        // Audit fix (P0): no active content without safety instructions, and no
+        // multiplayer game without a real single-player adaptation.
+        pack.exercises.forEach { e ->
+            if (e.safety.isEmpty()) errors.add("exercise ${e.id}: missing safety warnings")
+            if (e.environments.isEmpty()) errors.add("exercise ${e.id}: no environments defined")
+        }
+        pack.lessons.forEach { l ->
+            if (l.safety.isEmpty()) errors.add("lesson ${l.id}: missing safety warnings")
+        }
+        pack.games.forEach { g ->
+            if (g.safety.isEmpty()) errors.add("game ${g.id}: missing safety warnings")
+            if (g.soloVariant.isNullOrBlank()) errors.add("game ${g.id}: missing soloVariant")
+        }
+        pack.assessments.forEach { a ->
+            if (a.safety.isEmpty()) errors.add("assessment ${a.id}: missing safety warnings")
+        }
         if (pack.plan.size != 12) errors.add("plan must contain 12 weeks, found ${pack.plan.size}")
         if (errors.isNotEmpty()) {
             throw IllegalStateException("Content pack invalid (${errors.size} issues): ${errors.take(10).joinToString("; ")}")

@@ -393,6 +393,12 @@ private fun GameStep(game: GameScenario, onNext: (Float) -> Unit) {
                 Text("ایمنی: ${game.safety.joinToString("؛ ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         }
+        // Audit fix (P0): every multiplayer game ships a real single-player adaptation.
+        game.soloVariant?.let { solo ->
+            SectionCard(title = "اگر امروز تنها هستی") {
+                Text(solo, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         SectionCard(title = "نتیجه بازی") {
             Text("چند درصد موقعیت‌ها را خوب اجرا کردی؟ ${faDigits((rate * 100).toInt())}٪", style = MaterialTheme.typography.bodyMedium)
             Slider(value = rate, onValueChange = { rate = it }, valueRange = 0f..1f, steps = 9)

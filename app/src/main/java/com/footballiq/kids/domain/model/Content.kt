@@ -115,6 +115,8 @@ data class GameScenario(
     val rules: List<String>,
     val successCriteria: String,
     val safety: List<String> = emptyList(),
+    /** Audit fix (P0): a real single-player adaptation, required for every game that needs another person. */
+    val soloVariant: String? = null,
     val animationId: String? = null,
 )
 
