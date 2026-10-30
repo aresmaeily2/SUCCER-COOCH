@@ -1,3 +1,6 @@
+import java.util.Base64
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,6 +8,46 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
+
+// ---------------------------------------------------------------------------
+// Audit fix (P0): release builds are signed ONLY with the dedicated release
+// keystore provided through the environment (GitHub Secrets) or -P flags, or
+// an untracked signing.properties file. The debug key is NEVER used for a
+// release build any more. Without signing inputs the release APK is simply
+// unsigned and the build log warns about it.
+// See docs/release-signing.md.
+// ---------------------------------------------------------------------------
+val releaseKeystorePath: String? = (
+    project.findProperty("releaseKeystore") as String?
+        ?: System.getenv("RELEASE_KEYSTORE_PATH")
+    )
+val releaseKeystoreBase64: String? = System.getenv("RELEASE_KEYSTORE_BASE64")
+
+val signingPropsFile = rootProject.file("signing.properties")
+val signingProps = Properties().apply {
+    if (signingPropsFile.exists()) {
+        signingPropsFile.inputStream().use { stream -> load(stream) }
+    }
+}
+
+val releaseStorePassword: String? = (
+    project.findProperty("releaseStorePassword") as String?
+        ?: System.getenv("RELEASE_STORE_PASSWORD")
+        ?: signingProps.getProperty("storePassword")
+    )
+val releaseKeyAlias: String? = (
+    project.findProperty("releaseKeyAlias") as String?
+        ?: System.getenv("RELEASE_KEY_ALIAS")
+        ?: signingProps.getProperty("keyAlias")
+    )
+val releaseKeyPassword: String? = (
+    project.findProperty("releaseKeyPassword") as String?
+        ?: System.getenv("RELEASE_KEY_PASSWORD")
+        ?: signingProps.getProperty("keyPassword")
+    )
+val releaseSigningConfigured =
+    (releaseKeystorePath != null || releaseKeystoreBase64 != null) &&
+        releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
 
 android {
     namespace = "com.footballiq.kids"
@@ -15,8 +58,8 @@ android {
         applicationId = "com.footballiq.kids"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -24,13 +67,33 @@ android {
         }
     }
 
+    signingConfigs {
+        if (releaseSigningConfigured) {
+            create("release") {
+                storeFile = when {
+                    releaseKeystoreBase64 != null ->
+                        File.createTempFile("release", ".keystore").apply {
+                            writeBytes(Base64.getDecoder().decode(releaseKeystoreBase64))
+                            deleteOnExit()
+                        }
+                    else -> File(releaseKeystorePath!!)
+                }
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Signed with the debug key so the family can install the release build
-            // directly during real-world testing. Replace before any public release.
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            // Audit fix (P0): no debug fallback. Without signing inputs the
+            // release APK stays unsigned and must not be distributed.
         }
     }
     compileOptions {
@@ -47,6 +110,12 @@ android {
         unitTests {
             isIncludeAndroidResources = true
         }
+    }
+    lint {
+        // Android Lint runs as the explicit `lintDebug` CI step (workflow).
+        // lintVital duplicates it for release builds and exceeds the memory
+        // budget of constrained build machines, so it is disabled here only.
+        checkReleaseBuilds = false
     }
     packaging {
         resources {

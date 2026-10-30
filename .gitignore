@@ -8,6 +8,7 @@ build/
 .externalNativeBuild
 .cxx
 local.properties
+signing.properties
 *.apk
 *.aab
 .kotlin/
