@@ -1,0 +1,424 @@
+package com.footballiq.kids.ui.session
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.footballiq.kids.AppContainer
+import com.footballiq.kids.core.theme.InkSoft
+import com.footballiq.kids.core.theme.faDigits
+import com.footballiq.kids.data.local.SessionEntity
+import com.footballiq.kids.data.repo.ExerciseResultItem
+import com.footballiq.kids.domain.engine.PlanGenerator
+import com.footballiq.kids.domain.engine.TodayPlan
+import com.footballiq.kids.domain.model.Confidence
+import com.footballiq.kids.domain.model.DataSource
+import com.footballiq.kids.domain.model.Difficulty
+import com.footballiq.kids.domain.model.Environment
+import com.footballiq.kids.domain.model.Exercise
+import com.footballiq.kids.domain.model.ExerciseResult
+import com.footballiq.kids.domain.model.FatigueReport
+import com.footballiq.kids.domain.model.GameScenario
+import com.footballiq.kids.ui.components.ChoiceChipsRow
+import com.footballiq.kids.ui.components.CoachBubble
+import com.footballiq.kids.ui.components.SectionCard
+import com.footballiq.kids.ui.components.StepperRow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+data class SessionUiState(
+    val loading: Boolean = true,
+    val plan: TodayPlan? = null,
+    val resumedFrom: SessionEntity? = null,
+    val finished: Boolean = false,
+    val finishedMessage: String = "",
+    val finishedSuccess: Float = 0f,
+    val promoted: Boolean = false,
+    val error: String? = null,
+)
+
+/**
+ * Session runner (PRD 4.5): warm-up -> exercises (with reps, timer, success &
+ * difficulty feedback) -> game -> fatigue check -> automatic progress saving.
+ * Every interaction is persisted immediately, so an abrupt kill never loses the session.
+ */
+class SessionViewModel(private val container: AppContainer) : ViewModel() {
+    private val _state = MutableStateFlow(SessionUiState())
+    val state: StateFlow<SessionUiState> = _state
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private var results: MutableList<ExerciseResult> = mutableListOf()
+    private var sessionId: Long = -1L
+    private var durationMin: Int = 0
+
+    fun load() {
+        viewModelScope.launch {
+            try {
+                val content = container.contentRepository.load()
+                val profile = container.profileRepository.getProfile()
+                val active = container.trainingRepository.activeSession()
+                if (active != null && profile != null) {
+                    // Resume the interrupted session with its original plan (PRD 10).
+                    val exerciseIds = json.decodeFromString<List<String>>(active.exerciseIdsJson)
+                    val reasons = json.decodeFromString<List<String>>(active.reasonsJson)
+                    val plan = TodayPlan(
+                        week = active.week, weekTheme = "", sessionType = active.sessionType,
+                        title = active.title, skillId = active.skillId,
+                        lesson = active.lessonId?.let { content.lessonById(it) },
+                        exercises = exerciseIds.mapNotNull { content.exerciseById(it) },
+                        game = active.gameId?.let { content.gameById(it) },
+                        warmup = content.exerciseById(PlanGenerator.WARMUP_ID),
+                        cooldown = content.exerciseById(PlanGenerator.COOLDOWN_ID),
+                        reasons = reasons, adjusted = false, warnings = emptyList(),
+                    )
+                    sessionId = active.id
+                    results = json.decodeFromString<List<ExerciseResultItem>>(active.exerciseResultsJson)
+                        .map {
+                            ExerciseResult(
+                                exerciseId = it.exerciseId, skillId = it.skillId, repsDone = it.repsDone,
+                                successRate = it.successRate,
+                                difficulty = Difficulty.from(it.difficulty), helpNeeded = it.helpNeeded,
+                            )
+                        }.toMutableList()
+                    _state.value = SessionUiState(loading = false, plan = plan, resumedFrom = active)
+                } else if (profile != null) {
+                    val appState = container.profileRepository.ensureAppState(content.contentVersion)
+                    val learning = container.trainingRepository.learningState(appState.currentWeek)
+                    val plan = PlanGenerator().generate(profile, content, learning)
+                    sessionId = container.trainingRepository.startSession(
+                        week = plan.week, sessionType = plan.sessionType, skillId = plan.skillId,
+                        title = plan.title, context = profile.primaryEnvironment,
+                        reasons = plan.reasons,
+                        lessonId = plan.lesson?.id, gameId = plan.game?.id,
+                        exerciseIds = plan.exercises.map { it.id },
+                    )
+                    _state.value = SessionUiState(loading = false, plan = plan)
+                } else {
+                    _state.value = SessionUiState(loading = false, error = "ابتدا پروفایل بسازید.")
+                }
+            } catch (e: Exception) {
+                _state.value = SessionUiState(loading = false, error = "خطا: ${e.message}")
+            }
+        }
+    }
+
+    fun saveStep(exercise: Exercise, reps: Int, success: Float, difficulty: Difficulty, helpNeeded: Boolean) {
+        viewModelScope.launch {
+            results.removeAll { it.exerciseId == exercise.id }
+            results.add(
+                ExerciseResult(
+                    exerciseId = exercise.id, skillId = exercise.skillId, repsDone = reps,
+                    successRate = success, difficulty = difficulty, helpNeeded = helpNeeded,
+                )
+            )
+            container.trainingRepository.saveProgress(sessionId, results)
+        }
+    }
+
+    fun saveGameResult(rate: Float) {
+        viewModelScope.launch {
+            container.trainingRepository.saveProgress(sessionId, results, gameApplied = true, gameSuccessRate = rate)
+        }
+    }
+
+    fun complete(fatigue: FatigueReport) {
+        viewModelScope.launch {
+            try {
+                val outcome = container.trainingRepository.completeSession(sessionId, fatigue, durationMin.coerceAtLeast(1))
+                _state.value = _state.value.copy(
+                    finished = true,
+                    finishedMessage = outcome.message,
+                    finishedSuccess = outcome.successRate,
+                    promoted = outcome.promoted,
+                )
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = "خطا در پایان جلسه: ${e.message}")
+            }
+        }
+    }
+
+    fun addDuration(min: Int) { durationMin += min }
+}
+
+@Composable
+fun SessionScreen(
+    container: AppContainer,
+    onFinished: () -> Unit,
+    onOpenExercise: (String) -> Unit,
+) {
+    val viewModel = remember { SessionViewModel(container) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.load() }
+
+    var stepIndex by remember { mutableIntStateOf(0) }
+
+    when {
+        state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        state.error != null -> Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
+            Text(state.error ?: "", style = MaterialTheme.typography.bodyLarge)
+        }
+        state.finished -> FinishedStep(state, onFinished)
+        state.plan != null -> {
+            val plan = state.plan!!
+            val steps = buildList {
+                add(Kind.WARMUP to plan.warmup)
+                plan.exercises.forEach { add(Kind.EXERCISE to it) }
+                if (plan.game != null) add(Kind.GAME to null)
+                add(Kind.COOLDOWN to plan.cooldown)
+                add(Kind.FATIGUE to null)
+            }
+            val current = steps[stepIndex.coerceIn(0, steps.size - 1)]
+
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                Text("جلسه ${plan.sessionType}: ${plan.title}", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "هفته ${faDigits(plan.week)} • مرحله ${faDigits(stepIndex + 1)} از ${faDigits(steps.size)}",
+                    style = MaterialTheme.typography.bodySmall, color = InkSoft,
+                )
+                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(
+                    progress = { (stepIndex + 1f) / steps.size },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(14.dp))
+                when (current.first) {
+                    Kind.WARMUP -> ExerciseStep(
+                        exercise = current.second!!, label = "گرم‌کردن",
+                        onNext = { reps, success, diff, help ->
+                            viewModel.saveStep(current.second!!, reps, success, diff, help)
+                            viewModel.addDuration(3)
+                            stepIndex++
+                        },
+                        onOpenExercise = onOpenExercise,
+                        showRating = false,
+                    )
+                    Kind.EXERCISE -> ExerciseStep(
+                        exercise = current.second!!, label = "تمرین اصلی",
+                        onNext = { reps, success, diff, help ->
+                            viewModel.saveStep(current.second!!, reps, success, diff, help)
+                            viewModel.addDuration(current.second!!.durationMin)
+                            stepIndex++
+                        },
+                        onOpenExercise = onOpenExercise,
+                        showRating = true,
+                    )
+                    Kind.GAME -> GameStep(
+                        game = plan.game!!, onNext = { rate ->
+                            viewModel.saveGameResult(rate)
+                            viewModel.addDuration(10)
+                            stepIndex++
+                        },
+                    )
+                    Kind.COOLDOWN -> ExerciseStep(
+                        exercise = current.second!!, label = "سردکردن",
+                        onNext = { reps, success, diff, help ->
+                            viewModel.saveStep(current.second!!, reps, success, diff, help)
+                            viewModel.addDuration(2)
+                            stepIndex++
+                        },
+                        onOpenExercise = onOpenExercise,
+                        showRating = false,
+                    )
+                    Kind.FATIGUE -> FatigueStep(
+                        onComplete = { viewModel.complete(it) },
+                    )
+                }
+                Spacer(Modifier.height(20.dp))
+            }
+        }
+    }
+}
+
+private enum class Kind { WARMUP, EXERCISE, GAME, COOLDOWN, FATIGUE }
+
+@Composable
+private fun ExerciseStep(
+    exercise: Exercise,
+    label: String,
+    showRating: Boolean,
+    onOpenExercise: (String) -> Unit,
+    onNext: (reps: Int, success: Float, difficulty: Difficulty, help: Boolean) -> Unit,
+) {
+    var reps by remember { mutableIntStateOf(0) }
+    var success by remember { mutableStateOf(0.7f) }
+    var difficulty by remember { mutableStateOf(Difficulty.OK) }
+    var help by remember { mutableStateOf(false) }
+    var seconds by remember { mutableIntStateOf(0) }
+    var timerOn by remember { mutableStateOf(false) }
+
+    LaunchedEffect(timerOn) {
+        while (timerOn) {
+            kotlinx.coroutines.delay(1000)
+            seconds++
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionCard(title = "$label: ${exercise.titleFa}") {
+            Text("هدف: ${exercise.objective}", style = MaterialTheme.typography.bodyMedium)
+            Text("تکرار پیشنهادی: ${exercise.reps}", style = MaterialTheme.typography.bodySmall, color = InkSoft)
+            Spacer(Modifier.height(6.dp))
+            Text("مراحل:", style = MaterialTheme.typography.titleSmall)
+            exercise.steps.forEachIndexed { i, s ->
+                Row(Modifier.padding(vertical = 2.dp)) {
+                    Text("${faDigits(i + 1)}. ", color = MaterialTheme.colorScheme.primary)
+                    Text(s, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { timerOn = !timerOn }, shape = RoundedCornerShape(12.dp)) {
+                    Text(if (timerOn) "توقف زمان‌سنج" else "شروع زمان‌سنج")
+                }
+                Text("⏱ ${faDigits(seconds / 60)}:${faDigits(seconds % 60).padStart(2, '۰')}", style = MaterialTheme.typography.titleMedium)
+                OutlinedButton(onClick = { onOpenExercise(exercise.id) }, shape = RoundedCornerShape(12.dp)) {
+                    Text("جزئیات و انیمیشن")
+                }
+            }
+        }
+
+        SectionCard(title = "ثبت اجرا") {
+            StepperRow("تعداد تکرار انجام‌شده", reps, onDecrement = { if (reps > 0) reps-- }, onIncrement = { reps++ })
+            Text("چند درصد تکرارها خوب اجرا شد؟ ${faDigits((success * 100).toInt())}٪", style = MaterialTheme.typography.bodyMedium)
+            Slider(
+                value = success,
+                onValueChange = { success = it },
+                valueRange = 0f..1f,
+                steps = 9,
+            )
+            Text("حس تمرین چطور بود؟", style = MaterialTheme.typography.bodyMedium)
+            ChoiceChipsRow(
+                options = Difficulty.entries.map { it.id to it.labelFa },
+                selectedId = difficulty.id,
+                onSelect = { difficulty = Difficulty.from(it) },
+            )
+            ChoiceChipsRow(
+                options = listOf("no" to "بدون کمک انجام دادم", "yes" to "کمک گرفتم"),
+                selectedId = if (help) "yes" else "no",
+                onSelect = { help = it == "yes" },
+            )
+        }
+
+        Button(
+            onClick = { onNext(reps, success, difficulty, help) },
+            modifier = Modifier.fillMaxWidth().height(50.dp),
+            shape = RoundedCornerShape(14.dp),
+        ) { Text("ثبت و مرحله بعد") }
+    }
+}
+
+@Composable
+private fun GameStep(game: GameScenario, onNext: (Float) -> Unit) {
+    var rate by remember { mutableStateOf(0.6f) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionCard(title = "بازی: ${game.title}") {
+            Text("بازیکنان: ${game.players}", style = MaterialTheme.typography.bodyMedium)
+            Text("آماده‌سازی: ${game.setup}", style = MaterialTheme.typography.bodyMedium)
+            Text("قوانین:", style = MaterialTheme.typography.titleSmall)
+            game.rules.forEachIndexed { i, r ->
+                Row(Modifier.padding(vertical = 2.dp)) {
+                    Text("${faDigits(i + 1)}. ", color = MaterialTheme.colorScheme.primary)
+                    Text(r, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Text("معیار موفقیت: ${game.successCriteria}", style = MaterialTheme.typography.bodySmall, color = InkSoft)
+            if (game.safety.isNotEmpty()) {
+                Text("ایمنی: ${game.safety.joinToString("؛ ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+        }
+        SectionCard(title = "نتیجه بازی") {
+            Text("چند درصد موقعیت‌ها را خوب اجرا کردی؟ ${faDigits((rate * 100).toInt())}٪", style = MaterialTheme.typography.bodyMedium)
+            Slider(value = rate, onValueChange = { rate = it }, valueRange = 0f..1f, steps = 9)
+        }
+        Button(
+            onClick = { onNext(rate) },
+            modifier = Modifier.fillMaxWidth().height(50.dp),
+            shape = RoundedCornerShape(14.dp),
+        ) { Text("پایان بازی و ادامه") }
+    }
+}
+
+@Composable
+private fun FatigueStep(onComplete: (FatigueReport) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CoachBubble("حال و بدنت الان چطور است؟ صادقانه بگو؛ سلامتی‌ات مهم‌تر از هر تمرینی است.")
+        SectionCard(title = "ارزیابی پایان جلسه") {
+            FatigueReport.entries.forEach { fatigue ->
+                Card(
+                    onClick = { onComplete(fatigue) },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (fatigue == FatigueReport.PAIN) MaterialTheme.colorScheme.errorContainer
+                        else MaterialTheme.colorScheme.surfaceVariant,
+                    ),
+                ) {
+                    Text(
+                        fatigue.labelFa,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(14.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FinishedStep(state: SessionUiState, onFinished: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Spacer(Modifier.height(24.dp))
+        if (state.promoted) {
+            Text("🎉 مرحله بعدی!", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+        } else {
+            Text("جلسه ثبت شد!", style = MaterialTheme.typography.headlineMedium)
+        }
+        CoachBubble(state.finishedMessage)
+        SectionCard(title = "خلاصه جلسه") {
+            Text("درصد اجرای موفق: ${faDigits((state.finishedSuccess * 100).toInt())}٪", style = MaterialTheme.typography.bodyLarge)
+            Text("پیشرفت بعد از این جلسه به‌صورت خودکار ثبت شد.", style = MaterialTheme.typography.bodySmall, color = InkSoft)
+        }
+        Button(
+            onClick = onFinished,
+            modifier = Modifier.fillMaxWidth().height(50.dp),
+            shape = RoundedCornerShape(14.dp),
+        ) { Text("بازگشت به خانه") }
+    }
+}
