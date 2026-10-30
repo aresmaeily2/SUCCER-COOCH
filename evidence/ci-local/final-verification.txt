@@ -1,0 +1,44 @@
+================================================================
+FINAL RE-VERIFICATION - 2026-10-30 (fresh run, environment restarted)
+Commit under test: 88092e5 (branch audit-fixes)
+================================================================
+$ python3 tools/validate_content.py
+Content pack: 8 skills, 20 lessons, 42 exercises, 10 assessments,
+10 games, 30 animations, 12 plan weeks
+VALID: content pack passed all checks                    EXIT=0
+
+$ ./gradlew testDebugUnitTest
+UNIT TESTS: total=72 failures=0 errors=0 skipped=0       PASS
+
+$ ./gradlew lintDebug
+LINT SUMMARY: 0 errors, 64 warnings                      PASS
+(64 warnings are advisory: 54 GradleDependency version hints,
+ 3 AndroidGradlePluginVersion, 4 AutoboxingStateCreation,
+ 1 LockedOrientationActivity [intentional portrait lock],
+ 1 DiscouragedApi, 1 ObsoleteSdkInt, 1 UnusedResources,
+ 3 ObsoleteLintCustomCheck)
+
+$ ./gradlew assembleDebug
+BUILD SUCCESSFUL in 43s - 36 actionable tasks            PASS
+
+$ ./gradlew assembleRelease -PunsignedRelease
+BUILD SUCCESSFUL (produces app-release-unsigned.apk
+by design when signing secrets are absent)               PASS
+
+APK verification (fresh artifacts, download/ copies refreshed):
+- FootballIQKids-v1.0.1-debug.apk
+  aapt: versionCode=2 versionName=1.0.1 minSdk=26 targetSdk=35
+  signer: CN=Android Debug (debug key, as appropriate)
+- FootballIQKids-v1.0.1-release-signed.apk
+  aapt: versionCode=2 versionName=1.0.1 minSdk=26 targetSdk=35
+  apksigner verify: CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR
+  (dedicated release key - NOT Android Debug)
+
+Repo integrity at report time:
+- remote main          = 6d8c3b8  (untouched, v1.0.0 state)
+- remote audit-fixes   = 88092e5  (all fixes, in sync)
+- releases on GitHub   = only v1.0.0 with 2 assets (untouched;
+                         no new release published per mandate)
+- no keystore/signing material tracked in git (verified:
+  git ls-files has no .jks/.keystore; signing.properties ignored)
+================================================================
