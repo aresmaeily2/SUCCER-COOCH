@@ -132,11 +132,18 @@ class TrainingRepository(
         val promoted = maybePromote(session.skillId)
         val state = appStateDao.get()
         val weekDone = sessionDao.completedCountInWeek(session.week) >= 3
+        // Bug found by the audit scenario tests: a second upsert with the stale
+        // snapshot used to overwrite the week bump, so the program NEVER left
+        // week 1. The week advance is now kept in the same write.
+        var currentWeek = state?.currentWeek ?: 1
         if (weekDone && state != null && state.currentWeek == session.week && state.currentWeek < 12) {
-            appStateDao.upsert(state.copy(currentWeek = state.currentWeek + 1))
+            currentWeek += 1
         }
         appStateDao.upsert(
-            (state ?: AppStateEntity(id = 1)).copy(sessionsCompleted = sessionDao.completedCount())
+            (state ?: AppStateEntity(id = 1)).copy(
+                currentWeek = currentWeek,
+                sessionsCompleted = sessionDao.completedCount(),
+            )
         )
 
         return CompleteOutcome(
