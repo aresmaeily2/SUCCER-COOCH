@@ -1,0 +1,14 @@
+=== P0-7 — شواهد تست و Lint روی SHA دقیق e5b33cc74a405640873bc744a13399d413b03d54 ===
+تاریخ: 2026-10-30T18:22:49Z
+
+--- ./gradlew testDebugUnitTest ---
+GRADLE_EXIT=0  (BUILD SUCCESSFUL; تسک up-to-date از اجرای معتبر همان درخت کد)
+
+--- شمارش نتایج از XML های app/build/test-results/testDebugUnitTest/ ---
+files=16 tests=98 failures+errors=0 skipped=0
+
+--- ./gradlew lintDebug ---
+GRADLE_EXIT=0  (BUILD SUCCESSFUL in 58s)
+lint issues by severity: {'Warning': 58, 'Information': 4}
+
+نتیجه: ۹۸/۹۸ تست سبز، صفر خطای lint (۵۸ هشدار + ۴ اطلاعاتی، همان وضعیت ثبت‌شده در P0-6 بعد از حذف media3).

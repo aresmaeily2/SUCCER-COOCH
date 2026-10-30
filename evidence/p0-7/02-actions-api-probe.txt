@@ -1,0 +1,21 @@
+=== AUTH /user -> 200
+login: aresmaeily2
+X-OAuth-Scopes: (absent - fine-grained PAT)
+
+=== ACTIONS RUNS for head_sha=e5b33cc74a40 -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository","status":"403"}
+VERDICT: NOT VERIFIED (Actions API inaccessible)
+total_count (all repo): None | runs for this SHA: 0
+
+=== CHECK-RUNS on e5b33cc74a40 -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference","status":"403"}
+
+=== COMMIT STATUS on e5b33cc74a40 -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/commits/statuses#get-the-combined-status-for-a-specific-reference","status":"403"}
+
+=== راه‌حل مانع (برای مالک) ===
+این توکن از نوع Fine-grained PAT است و فقط مجوز 'Metadata: Read-only' دارد.
+برای تأیید CI، در GitHub → Settings → Developer settings → Fine-grained tokens → این توکن →
+Repository access: Only select repositories → SUCCER-COOCH
+Permissions → Repository permissions → 'Actions' را روی 'Read-only' بگذارید.
+سپس مأموریت P0-7 بخش ۱ دوباره اجرا می‌شود (probes: actions/runs?head_sha=..., jobs, check-runs, status).

@@ -1,0 +1,42 @@
+=== P0-7 — ثبت وضعیت اولیه Git (قبل از هر تغییر) ===
+تاریخ: 2026-10-30T18:22:29Z
+
+--- git status --short --branch ---
+## audit-fixes...origin/audit-fixes
+?? evidence/p0-7/
+
+--- git rev-parse HEAD ---
+e5b33cc74a405640873bc744a13399d413b03d54
+--- git rev-parse audit-fixes (local) ---
+e5b33cc74a405640873bc744a13399d413b03d54
+--- git rev-parse origin/audit-fixes ---
+e5b33cc74a405640873bc744a13399d413b03d54
+--- git rev-parse origin/main ---
+6d8c3b8727b661c4adf31ea2185513066d26917a
+--- git rev-parse v1.0.0^{commit} ---
+6d8c3b8727b661c4adf31ea2185513066d26917a
+
+--- git log --oneline origin/main..origin/audit-fixes ---
+e5b33cc docs(p0-6): final-commit Actions probe recorded (still NOT VERIFIED pending owner access)
+ab2e9cb docs(p0-6): final readiness report + raw evidence + device checklist statuses + encrypted key backup guide
+1567d01 fix(p0-6)!: F-1 game environment filter + F-3 resume-at-saved-step + F-5 salted PBKDF2 pin + F-2 drop unused media3 (98 tests, all green)
+ee359e2 audit(review): independent final review of audit-fixes - 12 findings-free P0s re-verified, Actions:read blocker documented, device tests NOT TESTED, verdict NOT-READY-until-Actions-green+device-test
+e6c5dda chore(evidence): final re-verification log after sandbox restart (72/72 tests, lint 0 errors, both APKs re-signed & verified)
+88092e5 docs: audit-fixes report (18 deliverables), content review, device-test declaration + evidence
+441ee9d docs(evidence): initial repository state report before audit fixes
+83cf0f3 fix(lint): UnrememberedMutableState in MotionDiagram - zero lint errors
+7e0ed15 test(scenarios): real end-to-end scenario coverage + fixes found by them (P1)
+3e061ed fix(build)!: secure release signing separated from debug key (P0) + v1.0.1
+4f3af44 feat(settings): real sound effects + removal of cosmetic toggles (P1)
+17c1b88 test(db): end-to-end migration tests - upgrade 1->3 keeps every user datum (P0)
+fe1db78 fix(animations): ZONE elements render with their JSON w/h at every screen size (P1)
+1fd4914 fix(content): activity-appropriate safety warnings + solo variants for every game (P0)
+0a1ba23 feat(environments)!: support HOME and FIELD at the same time (P0)
+d5bc1d2 fix(assessment)!: score 0 is a real assessment, distinct from never-assessed (P0)
+1b579d6 chore(db): enable Room schema export at version 1 as migration baseline
+
+--- git rev-list --left-right --count origin/main...origin/audit-fixes ---
+0	17
+
+--- git log -1 (آخرین کامیت) ---
+e5b33cc74a405640873bc744a13399d413b03d54 | 2026-10-30 18:00:15 +0000 | docs(p0-6): final-commit Actions probe recorded (still NOT VERIFIED pending owner access)
