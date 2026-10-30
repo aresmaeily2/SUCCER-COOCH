@@ -1,0 +1,21 @@
+=== P0-8 — وضعیت اولیه Git (قبل از هر تغییر) — 2026-10-30T18:36:34Z ===
+
+--- git status --short --branch ---
+## audit-fixes...origin/audit-fixes
+
+--- git rev-parse HEAD (local audit-fixes) ---
+22bf3a86b39b9e0f6b8c497672794ba9226d0aed
+
+--- git rev-parse origin/audit-fixes ---
+22bf3a86b39b9e0f6b8c497672794ba9226d0aed   (مغایرتی با Local نیست)
+
+--- git rev-parse origin/main ---
+6d8c3b8727b661c4adf31ea2185513066d26917a   (دست‌نخورده)
+
+--- git rev-parse v1.0.0^{commit} ---
+6d8c3b8727b661c4adf31ea2185513066d26917a   (تگ = main، دست‌نخورده)
+
+--- git rev-list --left-right --count origin/main...origin/audit-fixes ---
+0       18   (۰ عقب، ۱۸ جلو)
+
+نتیجه: وضعیت کاملاً منطبق بر ادعای مأموریت (SHA شروع 22bf3a8).

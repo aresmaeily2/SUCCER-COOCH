@@ -1,0 +1,22 @@
+=== P0-8 — verify امضای APKها (2026-10-30T18:59:01Z) ===
+
+--- app-debug.apk ---
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: cb1dd2a5824f025e282b3e1915923a2142a9ed377c68e2c3b8d6018fac46653f
+Signer #1 certificate SHA-1 digest: 4230c33dfd5b82a1608ed0b03547d4a4e1030fdf
+Signer #1 certificate MD5 digest: d822d5ecbe0e800059c578c6104ed571
+
+--- app-release.apk ---
+Signer #1 certificate DN: CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR
+Signer #1 certificate SHA-256 digest: b32fff3113ebd585703600a6de51ebc46bf493c7b955ee117c95a459fe30a7f1
+Signer #1 certificate SHA-1 digest: 0e198ab7aef4a354c52e12cd4e42dd3ab0d5faa1
+Signer #1 certificate MD5 digest: ecb15bcf29c3d0e233cfaf485c901bc8
+
+--- versionName/Code (aapt) ---
+package: name='com.footballiq.kids' versionCode='2' versionName='1.0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+package: name='com.footballiq.kids' versionCode='2' versionName='1.0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+
+--- permissions (باید خالی باشد) ---
+package: com.footballiq.kids
+permission: com.footballiq.kids.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.footballiq.kids.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'

@@ -1,0 +1,64 @@
+# P0-8 — تست کامل، lint، بیلدها و مهاجرت (روی درخت کد این مأموریت)
+
+**تاریخ:** ۲۰۲۶-۱۰-۳۰T19:۰۲Z · **روش:** هر عدد از XMLهای واقعی `app/build/test-results/testDebugUnitTest/` خوانده شده است.
+
+## کل مجموعه تست
+
+```
+files=18  tests=116  failures+errors=0  skipped=0     (EXIT=0 → BUILD SUCCESSFUL)
+```
+
+۹۸ تست موجود + ۱۸ تست جدید امنیتی P0-8 — همه سبز.
+
+## کلاس‌های جدید این مأموریت
+
+```
+com.footballiq.kids.parent.ParentAuthFlowTest      | tests=12 failures=0 errors=0   (ViewModel — مسیر واقعی)
+com.footballiq.kids.ui.parent.ParentGateUiTest     | tests=6  failures=0 errors=0   (Compose UI واقعی روی Robolectric)
+```
+
+پوشش سناریوهای مأموریت:
+- PIN صحیح ✓ (ParentAuthFlowTest: re-entry+unlock؛ UiTest: wrong→correct)
+- PIN اشتباه ✓ (هر دو سطح)
+- سه تلاش ناموفق ✓ (هر دو سطح — قفل ۳۰ثانیه حتی برای PIN صحیح)
+- پایان زمان قفل ✓ (registerPinFailure با زمان گذشته → unlock)
+- خروج و ورود مجدد ✓ (lock() + VM جدید؛ UI: leaveAndReenter)
+- بستن اجباری برنامه ✓ (شبیه‌سازی cold start با VM جدید — unlock به‌ارث نمی‌رسد، PIN persist می‌ماند)
+- دسترسی مستقیم به مسیر والد ✓ (شروع همیشه از MATH؛ بدون داده؛ UI: داشبورد/حذف رندر نمی‌شوند)
+- عملیات حساس بدون احراز ✓ (گارد VM: پیام + اجرا نمی‌شود؛ UI: دکمه حذف وجود ندارد تا UNLOCKED)
+- مهاجرت تنظیمات قدیمی ✓ (legacy SHA-256 → verify + ارتقای شفاف v2 بدون از دست رفتن داده)
+
+## lint
+
+```
+lintDebug: BUILD SUCCESSFUL — 0 خطا، 58 هشدار، 4 اطلاعاتی (بدون تغییر نسبت به قبل از این مأموریت)
+```
+
+## بیلدها
+
+```
+./gradlew assembleDebug                      → BUILD SUCCESSFUL → app-debug.apk        (18,657,983 bytes)
+./gradlew assembleRelease -P releaseKeystore=… -P releaseStorePassword=… -P releaseKeyAlias=football-iq-release -P releaseKeyPassword=…
+                                             → BUILD SUCCESSFUL → app-release.apk      (12,293,639 bytes)
+```
+کلید امضا از `download/release-signing/` (خارج از Git) با پرچم‌های `-P` داده شد؛ رمز هرگز در لاگ/فایل/کامیت ثبت نشد.
+
+## verify امضا (apksigner، جزئیات کامل: `p0-8/02-apk-signing-verification.txt`)
+
+```
+app-debug.apk    → CN=Android Debug (کلید اشکال‌زدایی)
+app-release.apk  → CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR  (کلید اختصاصی release)
+versionCode=2, versionName=1.0.1 (هر دو)
+uses-permission: فقط DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION (permission خودِ برنامه، سطح signature — نه مجوز حساس)
+```
+
+## مهاجرت پایگاه داده
+
+```
+DatabaseMigrationTest | tests=2 failures=0
+  - production builder opens a fresh database without destructive fallback
+  - upgrade 1 to 3 preserves profile, progress, sessions, assessments and recovers assessed state
+```
+این مأموریت **هیچ تغییری در اسکیمای Room نداد** (اسکیماهای 1.json/2.json/3.json دست‌نخورده) — PIN در DataStore ذخیره می‌شود و مهاجرت فرمت‌های قدیمی PIN (legacy SHA-256 → v2 salted) در سطح SettingsRepository و در تست‌های ParentAuthFlowTest پوشش داده شده است.
+
+## وضعیت GitHub Actions — جداگانه در گزارش اصلی ثبت می‌شود (NOT VERIFIED در صورت 403)
