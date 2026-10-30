@@ -343,13 +343,13 @@ fun MotionDiagram(
             val py = cy * h
             when (el.kind) {
                 "ZONE" -> {
-                    val zx = el.x * w; val zy = el.y * h
-                    val zw = (el.path.firstOrNull()?.get(0)?.let { it * w } ?: zx) - zx
-                    val zh = (el.path.firstOrNull()?.get(1)?.let { it * h } ?: zy) - zy
+                    // Audit fix (P1): the model now carries the JSON w/h; AnimLayout
+                    // keeps zones visible, proportional and inside the canvas.
+                    val zone = AnimLayout.zoneRect(el, w, h)
                     drawRoundRect(
                         color = LineWhite.copy(alpha = 0.35f),
-                        topLeft = Offset(zx, zy),
-                        size = Size(max(zw, 8f), max(zh, 8f)),
+                        topLeft = Offset(zone.left, zone.top),
+                        size = Size(zone.width, zone.height),
                         cornerRadius = CornerRadius(8.dp.toPx()),
                         style = Stroke(
                             width = 2.dp.toPx(),

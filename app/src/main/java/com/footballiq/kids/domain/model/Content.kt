@@ -137,6 +137,9 @@ data class AnimElement(
     val kind: String, // PLAYER | BALL | CONE | GOAL | ARROW | ZONE | LABEL
     val x: Float = 0f,
     val y: Float = 0f,
+    /** Audit fix (P1): ZONE elements define their size in relative units (0..1). */
+    val w: Float = 0f,
+    val h: Float = 0f,
     val path: List<List<Float>> = emptyList(),
     val label: String? = null,
     val side: String? = null,
