@@ -36,6 +36,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.footballiq.kids.AppContainer
+import com.footballiq.kids.core.sound.SoundManager
 import com.footballiq.kids.core.theme.InkSoft
 import com.footballiq.kids.core.theme.faDigits
 import com.footballiq.kids.data.local.SessionEntity
@@ -191,6 +192,10 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 val outcome = container.trainingRepository.completeSession(sessionId, fatigue, durationMin.coerceAtLeast(1))
+                // Real sound feedback (audit fix P1): the toggle truly controls this.
+                container.soundManager.play(
+                    if (outcome.successRate >= 0.7f || outcome.promoted) SoundManager.Sfx.SUCCESS else SoundManager.Sfx.CLICK
+                )
                 _state.value = _state.value.copy(
                     finished = true,
                     finishedMessage = outcome.message,
@@ -198,9 +203,15 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
                     promoted = outcome.promoted,
                 )
             } catch (e: Exception) {
+                container.soundManager.play(SoundManager.Sfx.ERROR)
                 _state.value = _state.value.copy(error = "خطا در پایان جلسه: ${e.message}")
             }
         }
+    }
+
+    /** Short click feedback when the child advances a step. */
+    fun playStepClick() {
+        container.soundManager.play(SoundManager.Sfx.CLICK)
     }
 
     fun addDuration(min: Int) { durationMin += min }
@@ -254,6 +265,7 @@ fun SessionScreen(
                         onNext = { reps, success, diff, help ->
                             viewModel.saveStep(current.second!!, reps, success, diff, help)
                             viewModel.addDuration(3)
+                            viewModel.playStepClick()
                             stepIndex++
                         },
                         onOpenExercise = onOpenExercise,

@@ -81,6 +81,8 @@ class AssessmentViewModel(private val container: AppContainer) : ViewModel() {
                 assessmentId = assessment.id, skillId = assessment.skillId,
                 score = score, source = DataSource.SELF, confidence = confidence, note = note,
             )
+            // Real sound feedback (audit fix P1).
+            container.soundManager.play(com.footballiq.kids.core.sound.SoundManager.Sfx.SUCCESS)
             onSaved(CoachMessages.assessmentFeedback(score))
         }
     }

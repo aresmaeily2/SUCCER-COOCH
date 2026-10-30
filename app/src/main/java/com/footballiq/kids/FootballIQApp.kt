@@ -2,6 +2,7 @@ package com.footballiq.kids
 
 import android.app.Application
 import android.content.Context
+import com.footballiq.kids.core.sound.SoundManager
 import com.footballiq.kids.data.local.FootballIQDatabase
 import com.footballiq.kids.data.repo.ContentRepository
 import com.footballiq.kids.data.repo.ProfileRepository
@@ -14,6 +15,7 @@ class AppContainer(context: Context) {
     val database: FootballIQDatabase = FootballIQDatabase.build(context)
     val contentRepository = ContentRepository(context)
     val settingsRepository = SettingsRepository(context)
+    val soundManager = SoundManager(context, settingsRepository)
     val profileRepository = ProfileRepository(
         profileDao = database.profileDao(),
         skillProgressDao = database.skillProgressDao(),

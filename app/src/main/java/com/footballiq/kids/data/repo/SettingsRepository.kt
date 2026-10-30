@@ -13,11 +13,14 @@ import java.security.MessageDigest
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
+/**
+ * Audit fix (P1): only settings with a REAL implementation remain.
+ * The cosmetic "music" and "notification reminder" toggles were removed until
+ * such features actually exist (see docs/audit-fixes-report.md).
+ */
 data class AppSettings(
     val soundOn: Boolean = true,
-    val musicOn: Boolean = true,
     val animationsOn: Boolean = true,
-    val notificationsOn: Boolean = false,
     val parentPinHash: String? = null,
 )
 
@@ -26,26 +29,20 @@ class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val SOUND = booleanPreferencesKey("sound_on")
-        val MUSIC = booleanPreferencesKey("music_on")
         val ANIMATIONS = booleanPreferencesKey("animations_on")
-        val NOTIFICATIONS = booleanPreferencesKey("notifications_on")
         val PIN_HASH = stringPreferencesKey("parent_pin_hash")
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data.map { p ->
         AppSettings(
             soundOn = p[Keys.SOUND] ?: true,
-            musicOn = p[Keys.MUSIC] ?: true,
             animationsOn = p[Keys.ANIMATIONS] ?: true,
-            notificationsOn = p[Keys.NOTIFICATIONS] ?: false,
             parentPinHash = p[Keys.PIN_HASH],
         )
     }
 
     suspend fun setSound(on: Boolean) = context.settingsStore.edit { it[Keys.SOUND] = on }
-    suspend fun setMusic(on: Boolean) = context.settingsStore.edit { it[Keys.MUSIC] = on }
     suspend fun setAnimations(on: Boolean) = context.settingsStore.edit { it[Keys.ANIMATIONS] = on }
-    suspend fun setNotifications(on: Boolean) = context.settingsStore.edit { it[Keys.NOTIFICATIONS] = on }
 
     suspend fun setParentPin(pin: String) {
         context.settingsStore.edit { it[Keys.PIN_HASH] = sha256(pin) }

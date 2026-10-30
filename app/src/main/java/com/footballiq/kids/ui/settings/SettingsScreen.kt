@@ -84,9 +84,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun setSound(on: Boolean) = viewModelScope.launch { container.settingsRepository.setSound(on); load() }
-    fun setMusic(on: Boolean) = viewModelScope.launch { container.settingsRepository.setMusic(on); load() }
     fun setAnimations(on: Boolean) = viewModelScope.launch { container.settingsRepository.setAnimations(on); load() }
-    fun setNotifications(on: Boolean) = viewModelScope.launch { container.settingsRepository.setNotifications(on); load() }
 }
 
 /** Settings (PRD 4.8): sound, animations, notifications, privacy info, delete profile. */
@@ -131,16 +129,21 @@ fun SettingsScreen(
             }
         }
         Spacer(Modifier.height(10.dp))
+        // Audit fix (P1): every remaining toggle is real. The cosmetic "music"
+        // and "reminder notification" toggles were removed until those features
+        // are actually implemented (docs/audit-fixes-report.md).
         SectionCard(title = "صدا و انیمیشن") {
             ToggleRow("افکت‌های صوتی", state.settings.soundOn) { viewModel.setSound(it) }
-            ToggleRow("موسیقی", state.settings.musicOn) { viewModel.setMusic(it) }
             ToggleRow("انیمیشن‌های آموزشی", state.settings.animationsOn) { viewModel.setAnimations(it) }
+            Text(
+                "افکت‌های صوتی کوتاه و محلی هستند (پخش موفقیت/کلیک/خطا) و هیچ صدای اضافه‌ای پخش نمی‌شود.",
+                style = MaterialTheme.typography.bodySmall, color = InkSoft,
+            )
         }
         Spacer(Modifier.height(10.dp))
-        SectionCard(title = "اعلان‌ها") {
-            ToggleRow("یادآور تمرین", state.settings.notificationsOn) { viewModel.setNotifications(it) }
+        SectionCard(title = "یادآور تمرین") {
             Text(
-                "اعلان‌ها فقط محلی هستند و شامل هیچ ارتباط اینترنتی نیستند.",
+                "یادآور تمرین هنوز در این نسخه پیاده‌سازی نشده است؛ تا زمان پیاده‌سازی، این بخش بدون کلید نمایشی نمایش داده می‌شود تا چیزی وانمود نکند که انجام نمی‌دهد.",
                 style = MaterialTheme.typography.bodySmall, color = InkSoft,
             )
         }
@@ -164,7 +167,7 @@ fun SettingsScreen(
             Text("Football IQ Kids — نسخه ۱.۰.۱", style = MaterialTheme.typography.bodyMedium)
             Text("نسخه بسته محتوا: ${state.contentVersion}", style = MaterialTheme.typography.bodySmall, color = InkSoft)
             Text(
-                "مجوزهای دستگاه: این برنامه هیچ مجوز حساسی نمی‌خواهد؛ مدیریت اجازه‌ها از تنظیمات اندروید ممکن است.",
+                "مجوزهای دستگاه: این برنامه هیچ مجوز حساسی نمی‌خواهد (نه دوربین، نه موقعیت مکانی، نه اعلان)؛ همه افکت‌های صوتی هم محلی هستند.",
                 style = MaterialTheme.typography.bodySmall, color = InkSoft,
             )
         }
