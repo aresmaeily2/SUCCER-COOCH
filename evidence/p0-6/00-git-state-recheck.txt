@@ -1,0 +1,58 @@
+=== P0-6 STAGE 1 RE-VERIFICATION - GIT STATE - 2026-10-30 19:18:58 UTC ===
+
+Context: fresh sandbox session re-issuing mission P0-6. Previous P0-6/P0-7/P0-8 work found committed on audit-fixes.
+
+$ git status
+On branch audit-fixes
+Your branch is up to date with 'origin/audit-fixes'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	evidence/p0-6/00-git-state-recheck.txt
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+$ git rev-parse HEAD
+df7793e4f5fa0558a369fcb9d900adf1a94f77c8
+
+$ git rev-parse origin/audit-fixes
+df7793e4f5fa0558a369fcb9d900adf1a94f77c8
+
+$ git rev-parse origin/main
+6d8c3b8727b661c4adf31ea2185513066d26917a
+
+$ git log --oneline origin/main..origin/audit-fixes
+df7793e docs(p0-8): Actions probe on final pushed SHAs recorded - 403 on both, NOT VERIFIED pending owner Actions:read
+6c184db docs(p0-8): final readiness report - real parent auth (116 tests, both APKs signed & verified), Actions still NOT VERIFIED (403)
+a56e006 feat(p0-8)!: real parent authentication - PIN wired into the production path
+22bf3a8 docs(p0-7): final PR-readiness report - Actions still NOT VERIFIED (403), parent gate fully audited (no bypass, PIN unwired, no math-gate lockout), PR text prepared (not created pending owner)
+e5b33cc docs(p0-6): final-commit Actions probe recorded (still NOT VERIFIED pending owner access)
+ab2e9cb docs(p0-6): final readiness report + raw evidence + device checklist statuses + encrypted key backup guide
+1567d01 fix(p0-6)!: F-1 game environment filter + F-3 resume-at-saved-step + F-5 salted PBKDF2 pin + F-2 drop unused media3 (98 tests, all green)
+ee359e2 audit(review): independent final review of audit-fixes - 12 findings-free P0s re-verified, Actions:read blocker documented, device tests NOT TESTED, verdict NOT-READY-until-Actions-green+device-test
+e6c5dda chore(evidence): final re-verification log after sandbox restart (72/72 tests, lint 0 errors, both APKs re-signed & verified)
+88092e5 docs: audit-fixes report (18 deliverables), content review, device-test declaration + evidence
+441ee9d docs(evidence): initial repository state report before audit fixes
+83cf0f3 fix(lint): UnrememberedMutableState in MotionDiagram - zero lint errors
+7e0ed15 test(scenarios): real end-to-end scenario coverage + fixes found by them (P1)
+3e061ed fix(build)!: secure release signing separated from debug key (P0) + v1.0.1
+4f3af44 feat(settings): real sound effects + removal of cosmetic toggles (P1)
+17c1b88 test(db): end-to-end migration tests - upgrade 1->3 keeps every user datum (P0)
+fe1db78 fix(animations): ZONE elements render with their JSON w/h at every screen size (P1)
+1fd4914 fix(content): activity-appropriate safety warnings + solo variants for every game (P0)
+0a1ba23 feat(environments)!: support HOME and FIELD at the same time (P0)
+d5bc1d2 fix(assessment)!: score 0 is a real assessment, distinct from never-assessed (P0)
+1b579d6 chore(db): enable Room schema export at version 1 as migration baseline
+
+$ git rev-list --left-right --count origin/main...origin/audit-fixes
+0	21
+
+$ git tag -l
+v1.0.0
+
+=== ee359e2 presence check ===
+commit
+ee359e2 IS an ancestor of current HEAD
+
+=== main divergence check ===
+origin/main IS ancestor of audit-fixes (fast-forward only, main untouched)

@@ -1,0 +1,36 @@
+=== P0-6 RE-VERIFICATION - RELEASE SIGNING STATUS - 2026-10-30 19:40 UTC ===
+
+Question (mission stage 7): state of the release signing key and secrets.
+
+Facts verified in this session:
+1. The dedicated release keystore (CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR)
+   was created INSIDE the sandbox workspace during the earlier audit-fixes sessions
+   (per evidence/p0-6/04-f5-pin-security.txt and p0-6-final-readiness.md section 9:
+   "APKهای تازه ... ریلیز با کلید اختصاصی مجدداً امضا و تأیید شد").
+   By design it was NEVER committed to Git (verified: no .jks/.keystore/signing.properties
+   tracked or in history).
+2. THIS session runs in a FRESH sandbox (the previous workspace was recycled). A full
+   filesystem search found NO .jks/.keystore/signing.properties/apk outside app/build.
+   => The original key is NOT recoverable from the workspace. It survives ONLY IF the
+   owner completed the encrypted backup described in docs/key-backup-guide.md. That
+   backup was flagged URGENT in p0-6-final-readiness.md section 11 item 3. Its
+   completion could not be verified from here -> status: UNVERIFIED / AT RISK.
+3. Consequence recorded honestly: if the owner did NOT keep a copy, a NEW keystore must
+   be generated for 1.0.1 and the identity change documented (installed v1.0.1 builds
+   would require uninstall/reinstall). This decision belongs to the owner; per mission
+   constraint 4 the key must NOT be requested from or held by the agent, and never put
+   into Git.
+4. What this session built (matches CI's no-secrets path exactly):
+   - assembleDebug: app-debug.apk, auto-signed with a fresh sandbox debug keystore
+     (~/.android/debug.keystore, auto-generated). Installable on a device for testing,
+     but it is a DIFFERENT debug identity than previous sessions' debug APKs - an
+     upgrade install over them will fail with INSTALL_FAILED_UPDATE_INCOMPATIBLE
+     (uninstall first; the install guide documents this).
+   - assembleRelease -PunsignedRelease: app-release-unsigned.apk. NOT installable until
+     signed with the owner-controlled keystore (or after the owner registers the four
+     GitHub Secrets: RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS,
+     RELEASE_KEY_PASSWORD - names per docs/key-backup-guide.md section 3 and
+     docs/release-signing.md section 2).
+5. Git cleanliness re-checked this session: `git status` clean apart from evidence/;
+   no secret material anywhere in the tree or history. No token or secret is printed
+   in any evidence file.

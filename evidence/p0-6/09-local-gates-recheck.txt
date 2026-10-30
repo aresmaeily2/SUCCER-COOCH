@@ -1,0 +1,73 @@
+=== P0-6 RE-VERIFICATION - LOCAL QUALITY GATES - fresh sandbox (2026-10-30 ~19:20-19:40 UTC) ===
+
+Context: this sandbox session re-issues mission P0-6. The P0-6/P0-7/P0-8 fixes were found
+already committed on audit-fixes (HEAD df7793e). This file records a FRESH, full re-run of
+all quality gates at that exact HEAD on a clean sandbox (no build caches carried over).
+
+Environment rebuilt from scratch in this session:
+- Android SDK cmdline-tools 12.0 -> /home/z/android-sdk (platform-tools 37.0.1, platforms;android-35, build-tools;35.0.0)
+- JDK: OpenJDK 21.0.13 full JDK extracted from Debian package (sandbox ships a JRE only)
+- Gradle 8.10.2 wrapper (as pinned in the repo)
+- Robolectric android-all-instrumented jars pre-fetched from the Aliyun public mirror into
+  ~/.m2 (repo1.maven.org rate-limited this sandbox IP with HTTP 429; the project already
+  documents Aliyun as a regional fallback - see F-7 disposition). Versions fetched:
+  14-robolectric-10818077-i7 (151,142,227 bytes), 15-robolectric-12650502-i7 (199,527,464 bytes).
+  First test run without them: 116 tests, 49 "failures" - ALL were
+  "AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:..."
+  i.e. pure environment, not code. After pre-fetch: same tests, all green (see below).
+
+------------------------------------------------------------------
+$ python3 tools/validate_content.py
+Content pack: 8 skills, 20 lessons, 42 exercises, 10 assessments, 10 games, 30 animations, 12 plan weeks
+VALID: content pack passed all checks
+(exit 0)
+Notes: 3 informational warnings (week 3/9/12 session C: FIELD-only game has no same-skill
+HOME substitute - removed with a warning in HOME sessions). Identical to the warnings
+already documented in p0-6-final-readiness.md section 11 item 5.
+
+------------------------------------------------------------------
+$ ./gradlew testDebugUnitTest
+BUILD SUCCESSFUL
+Per-class results (from app/build/test-results/testDebugUnitTest/*.xml):
+  ContentValidatorTest        tests=  7 failures=0 errors=0
+  AdaptiveEngineTest          tests= 10 failures=0 errors=0
+  AssessmentSemanticsTest     tests=  6 failures=0 errors=0
+  EnvironmentPlanTest         tests=  7 failures=0 errors=0
+  GameEnvironmentTest         tests=  7 failures=0 errors=0   <- F-1 regression suite
+  PlanGeneratorTest           tests=  6 failures=0 errors=0
+  PromotionPolicyTest         tests=  6 failures=0 errors=0
+  SessionResumeTest           tests=  9 failures=0 errors=0   <- F-3 regression suite
+  ParentAuthFlowTest          tests= 12 failures=0 errors=0   <- P0-8 parent auth
+  SettingsPinSecurityTest     tests=  7 failures=0 errors=0   <- F-5 regression suite
+  SettingsSoundTest           tests=  5 failures=0 errors=0
+  AssessmentStorageTest       tests=  6 failures=0 errors=0
+  DatabaseMigrationTest       tests=  2 failures=0 errors=0
+  ProfileSessionFlowTest      tests=  6 failures=0 errors=0
+  SessionResumeFlowTest       tests=  3 failures=0 errors=0   <- F-3 DB-level regression suite
+  AnimationLayoutTest         tests=  9 failures=0 errors=0
+  PersianRtlUiTest            tests=  2 failures=0 errors=0
+  ParentGateUiTest            tests=  6 failures=0 errors=0
+TOTAL: 116 tests, 0 failures, 0 errors, 0 skipped
+(Matches the 116-test total reported by the P0-8 session at a56e006/6c184db.)
+
+------------------------------------------------------------------
+$ ./gradlew lintDebug
+BUILD SUCCESSFUL - lint-results-debug.txt states "0 errors, 58 warnings";
+XML breakdown: Warning=58, Information=4 (information-level entries are not counted
+as warnings). No Error severity.
+
+------------------------------------------------------------------
+$ ./gradlew assembleDebug
+BUILD SUCCESSFUL
+app/build/outputs/apk/debug/app-debug.apk        18,547,148 bytes
+
+$ ./gradlew assembleRelease -PunsignedRelease
+BUILD SUCCESSFUL
+app/build/outputs/apk/release/app-release-unsigned.apk  12,285,447 bytes
+NOTE: unsigned path is used deliberately in this session. See 10-signing-status.txt:
+the dedicated release keystore created during the earlier P0-6/P0-7/P0-8 sessions lived
+only in that (recycled) sandbox. This session rebuilds the exact CI no-secrets path.
+
+One transient sandbox incident: the first combined lint+debug+release invocation had its
+Gradle daemon killed by the OS (sandbox memory 3.9GiB, 2 cores). Re-run separately with a
+fresh daemon (and -Xmx2g): BUILD SUCCESSFUL. Not a code issue; recorded for transparency.

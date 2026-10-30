@@ -19,13 +19,22 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      # Audit fix (P0): the previous workflow relied on implicit SDK state and
-      # historically failed with `Failed to find package 'tools'` (the legacy
-      # 'tools' package is obsolete and must NOT be installed). The SDK packages
-      # are now installed explicitly and match the project's real versions:
-      # compileSdk=35, buildToolsVersion=35.0.0, AGP 8.7.2, Gradle 8.10.2.
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # Audit fix (P0, second attempt — CI evidence, see evidence/p0-6/08+09):
+      # Every one of the first 11 runs of this workflow (including the v1.0.0
+      # run on main) failed in the "Set up Android SDK" step. Root cause: the
+      # android-actions/setup-android@v3 action itself executes
+      # `sdkmanager tools`, and the legacy 'tools' package was REMOVED from
+      # the SDK repository — sdkmanager exits 1 ("Failed to find package
+      # 'tools'") before a single line of project code is ever compiled.
+      # The GitHub ubuntu-latest runner image already ships the Android SDK
+      # (ANDROID_HOME=/usr/local/lib/android/sdk, cmdline-tools + sdkmanager
+      # on PATH), so this step only verifies the toolchain is usable; the
+      # exact packages the project needs are pinned by the NEXT step.
+      - name: Verify Android SDK toolchain
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          which sdkmanager
+          sdkmanager --version
 
       - name: Install exact SDK packages
         run: |
