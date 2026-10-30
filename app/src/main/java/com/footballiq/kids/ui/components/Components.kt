@@ -33,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -273,7 +274,11 @@ private fun pathPoint(path: List<List<Float>>, t: Float, fallbackX: Float, fallb
 
 @Composable
 private fun animProgress(durationSec: Int, playing: Boolean): State<Float> {
-    if (!playing) return androidx.compose.runtime.mutableFloatStateOf(1f)
+    // Lint fix (UnrememberedMutableState): the frozen progress value must be
+    // remembered, otherwise recomposition recreates it every frame.
+    if (!playing) {
+        return remember(playing) { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    }
     val transition = rememberInfiniteTransition(label = "motion")
     return transition.animateFloat(
         initialValue = 0f,
