@@ -13,7 +13,7 @@ import androidx.room.RoomDatabase
         AssessmentEntity::class,
         AppStateEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class FootballIQDatabase : RoomDatabase() {
@@ -24,9 +24,14 @@ abstract class FootballIQDatabase : RoomDatabase() {
     abstract fun appStateDao(): AppStateDao
 
     companion object {
+        /**
+         * Build with explicit migrations only. `fallbackToDestructiveMigration`
+         * is deliberately NOT used (audit P0): an unknown schema must fail loudly,
+         * never silently wipe the child's data.
+         */
         fun build(context: Context): FootballIQDatabase =
             Room.databaseBuilder(context, FootballIQDatabase::class.java, "football_iq_kids.db")
-                .fallbackToDestructiveMigration()
+                .addMigrations(*Migrations.ALL)
                 .build()
     }
 }

@@ -26,7 +26,7 @@ class PromotionPolicyTest {
     fun `promotes with 70 percent success in two separate sessions plus variety`() {
         val progress = SkillProgress(
             skillId = "s1", score = SkillScore.INDEPENDENT_UNSTABLE,
-            evidenceVariety = 2, successSessions = 2,
+            assessed = true, evidenceVariety = 2, successSessions = 2,
         )
         val result = policy.evaluate(progress, listOf(session(0.8f, 1), session(0.75f, 3)))
         assertTrue(result.canPromote)
@@ -37,7 +37,7 @@ class PromotionPolicyTest {
     fun `does not promote with only one qualifying session`() {
         val progress = SkillProgress(
             skillId = "s1", score = SkillScore.INDEPENDENT_UNSTABLE,
-            evidenceVariety = 2,
+            assessed = true, evidenceVariety = 2,
         )
         val result = policy.evaluate(progress, listOf(session(0.9f, 1), session(0.5f, 2)))
         assertFalse(result.canPromote)
@@ -48,7 +48,7 @@ class PromotionPolicyTest {
     fun `two high scores on the SAME day count as one session`() {
         val progress = SkillProgress(
             skillId = "s1", score = SkillScore.INDEPENDENT_UNSTABLE,
-            evidenceVariety = 2,
+            assessed = true, evidenceVariety = 2,
         )
         val result = policy.evaluate(progress, listOf(session(0.9f, 1), session(0.85f, 1)))
         assertFalse(result.canPromote)
@@ -58,7 +58,7 @@ class PromotionPolicyTest {
     fun `does not promote without context variety and without game evidence`() {
         val progress = SkillProgress(
             skillId = "s1", score = SkillScore.INDEPENDENT_UNSTABLE,
-            evidenceVariety = 1, gameEvidence = false,
+            assessed = true, evidenceVariety = 1, gameEvidence = false,
         )
         val result = policy.evaluate(progress, listOf(session(0.8f, 1), session(0.8f, 3)))
         assertFalse(result.canPromote)
@@ -68,7 +68,7 @@ class PromotionPolicyTest {
     fun `game evidence satisfies the variety requirement`() {
         val progress = SkillProgress(
             skillId = "s1", score = SkillScore.INDEPENDENT_UNSTABLE,
-            evidenceVariety = 1, gameEvidence = true,
+            assessed = true, evidenceVariety = 1, gameEvidence = true,
         )
         val result = policy.evaluate(progress, listOf(session(0.8f, 1), session(0.72f, 3)))
         assertTrue(result.canPromote)
@@ -78,7 +78,7 @@ class PromotionPolicyTest {
     fun `does not promote a skill still needing help`() {
         val progress = SkillProgress(
             skillId = "s1", score = SkillScore.WITH_HELP,
-            evidenceVariety = 2,
+            assessed = true, evidenceVariety = 2,
         )
         val result = policy.evaluate(progress, listOf(session(0.9f, 1), session(0.9f, 3)))
         assertFalse(result.canPromote)

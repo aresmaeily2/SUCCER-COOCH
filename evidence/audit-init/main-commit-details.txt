@@ -1,0 +1,4 @@
+6d8c3b8727b661c4adf31ea2185513066d26917a
+aresmaeily2
+2026-10-30 14:03:02 +0000
+feat(theme+test): green-pitch Material3 theme with Vazirmatn typography + androidTest smoke test

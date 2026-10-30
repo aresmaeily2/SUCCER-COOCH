@@ -1,5 +1,6 @@
 package com.footballiq.kids.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -22,6 +23,9 @@ data class ProfileEntity(
 data class SkillProgressEntity(
     @PrimaryKey val skillId: String,
     val score: Int = 0,
+    /** v2 (audit fix): distinguishes "never assessed" from "assessed with score 0". */
+    @ColumnInfo(defaultValue = "0")
+    val assessed: Boolean = false,
     val practiceCount: Int = 0,
     val successSessions: Int = 0,
     val evidenceVariety: Int = 0,

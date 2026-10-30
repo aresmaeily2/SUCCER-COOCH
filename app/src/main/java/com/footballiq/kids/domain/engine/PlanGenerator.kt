@@ -91,9 +91,18 @@ class PlanGenerator(private val engine: AdaptiveEngine = AdaptiveEngine()) {
 
         var exercises = exerciseIds.mapNotNull { content.exerciseById(it) }.toMutableList()
 
-        // INTRODUCE (rule 1): keep only the first (introductory) exercise.
+        // INTRODUCE (rule 1a): keep only the first (introductory) exercise.
         if (decision.action == EngineAction.INTRODUCE && exercises.size > 1) {
             exercises = mutableListOf(exercises.first())
+            adjusted = true
+        }
+
+        // SIMPLIFY_AND_CORRECT (rules 1b/2): the child cannot perform the movement yet
+        // or repeated failures were observed -> keep the easiest exercises of the plan
+        // so the session stays within reach (the exercise page shows the easier variant).
+        if (decision.action == EngineAction.SIMPLIFY_AND_CORRECT && exercises.size > 1) {
+            val minLevel = exercises.minOf { it.level }
+            exercises = exercises.filter { it.level == minLevel }.toMutableList()
             adjusted = true
         }
 

@@ -183,7 +183,9 @@ class TrainingRepository(
         if (promotion.canPromote) {
             val newScore = SkillScore.from(progress.score.value + 1)
             progressDao.upsert(
-                progressEntity.copy(score = newScore.value, updatedAt = System.currentTimeMillis())
+                progressEntity.copy(
+                    score = newScore.value, assessed = true, updatedAt = System.currentTimeMillis()
+                )
             )
             assessmentDao.insert(
                 AssessmentEntity(
@@ -251,8 +253,10 @@ class TrainingRepository(
         val current = progressDao.get(skillId) ?: SkillProgressEntity(skillId = skillId)
         // Only direct assessments (SELF/PARENT) overwrite the score; engine auto-promotions
         // are already applied by maybePromote.
+        // Audit fix: a real assessment with score 0 is still an assessment - it must
+        // store assessed=true and must NOT degrade into the "never assessed" state.
         if (source != DataSource.ENGINE) {
-            progressDao.upsert(current.copy(score = score, updatedAt = now))
+            progressDao.upsert(current.copy(score = score, assessed = true, updatedAt = now))
         }
     }
 
@@ -266,7 +270,7 @@ class TrainingRepository(
         val current = progressDao.get(skillId) ?: return
         progressDao.upsert(
             current.copy(
-                score = score, parentConfirmed = true, updatedAt = System.currentTimeMillis()
+                score = score, assessed = true, parentConfirmed = true, updatedAt = System.currentTimeMillis()
             )
         )
     }
@@ -290,7 +294,8 @@ class TrainingRepository(
     }
 
     private fun SkillProgressEntity.toDomain() = SkillProgress(
-        skillId = skillId, score = SkillScore.from(score), practiceCount = practiceCount,
+        skillId = skillId, score = SkillScore.from(score), assessed = assessed,
+        practiceCount = practiceCount,
         successSessions = successSessions, evidenceVariety = evidenceVariety,
         gameEvidence = gameEvidence, parentConfirmed = parentConfirmed,
         lastPracticedAt = lastPracticedAt, updatedAt = updatedAt,

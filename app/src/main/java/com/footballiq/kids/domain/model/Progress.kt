@@ -3,16 +3,26 @@ package com.footballiq.kids.domain.model
 /**
  * Learning progress models (PRD sections 7 & 8).
  * Score scale 0..3 is the PRD assessment scale; speed is never the criterion.
+ *
+ * P0 audit fix: "never assessed" and "assessed with score 0" are DIFFERENT
+ * states. The assessment content uses score 0 = "the child cannot perform the
+ * movement yet", so SkillScore no longer contains an UNASSESSED value and
+ * SkillProgress carries an explicit `assessed` flag instead.
  */
 
 enum class SkillScore(val value: Int, val labelFa: String) {
-    UNASSESSED(0, "ارزیابی نشده"),
+    NOT_YET(0, "هنوز نمی‌تواند انجام دهد"),
     WITH_HELP(1, "با راهنمایی انجام می‌دهد"),
     INDEPENDENT_UNSTABLE(2, "مستقل ولی ناپایدار"),
     RELIABLE(3, "اجرای مستقل و قابل اتکا");
 
     companion object {
-        fun from(value: Int): SkillScore = entries.firstOrNull { it.value == value } ?: UNASSESSED
+        /**
+         * Maps a stored 0..3 rubric value. Unknown values fall back to NOT_YET;
+         * whether the skill was assessed at all is carried by SkillProgress.assessed,
+         * never inferred from the numeric score.
+         */
+        fun from(value: Int): SkillScore = entries.firstOrNull { it.value == value } ?: NOT_YET
     }
 }
 
@@ -91,7 +101,9 @@ data class SessionResult(
 
 data class SkillProgress(
     val skillId: String,
-    val score: SkillScore = SkillScore.UNASSESSED,
+    val score: SkillScore = SkillScore.NOT_YET,
+    /** True only after a real assessment was recorded. score alone never implies this. */
+    val assessed: Boolean = false,
     val practiceCount: Int = 0,
     val successSessions: Int = 0, // sessions with successRate >= 0.70
     val evidenceVariety: Int = 0, // distinct exercises where success was observed
@@ -99,7 +111,11 @@ data class SkillProgress(
     val parentConfirmed: Boolean = false,
     val lastPracticedAt: Long? = null,
     val updatedAt: Long = 0L,
-)
+) {
+    /** UI label that keeps "not assessed" and "assessed with 0" visibly different. */
+    val scoreLabelFa: String
+        get() = if (assessed) score.labelFa else "هنوز ارزیابی نشده"
+}
 
 /** Overall learner state handed to the adaptive engine and the UI. */
 data class LearningState(

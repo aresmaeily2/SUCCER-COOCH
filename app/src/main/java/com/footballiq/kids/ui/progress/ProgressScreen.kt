@@ -40,7 +40,7 @@ import com.footballiq.kids.core.theme.BallOrange
 import com.footballiq.kids.core.theme.InkSoft
 import com.footballiq.kids.core.theme.PitchGreen
 import com.footballiq.kids.core.theme.faDigits
-import com.footballiq.kids.data.repo.Achievement
+import com.footballiq.kids.domain.progress.Achievement
 import com.footballiq.kids.domain.model.SkillProgress
 import com.footballiq.kids.ui.components.SectionCard
 import com.footballiq.kids.ui.components.StatChip
@@ -139,12 +139,13 @@ fun ProgressScreen(
                     Column(Modifier.weight(1f)) {
                         Text(state.skillTitles[skillId] ?: skillId, style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "تمرین: ${faDigits(progress.practiceCount)} جلسه" +
+                            progress.scoreLabelFa + " • تمرین: ${faDigits(progress.practiceCount)} جلسه" +
                                 if (progress.gameEvidence) " • شواهد بازی ✓" else "",
                             style = MaterialTheme.typography.bodySmall, color = InkSoft,
                         )
                     }
-                    StatChip("امتیاز", faDigits(progress.score.value))
+                    // Audit fix: "not assessed" and "assessed with score 0" display differently.
+                    StatChip("ارزیابی", if (progress.assessed) faDigits(progress.score.value) else "—")
                 }
             }
             if (state.progressBySkill.isEmpty()) {

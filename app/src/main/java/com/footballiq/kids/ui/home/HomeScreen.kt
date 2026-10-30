@@ -51,7 +51,7 @@ import com.footballiq.kids.core.theme.InkSoft
 import com.footballiq.kids.core.theme.PitchGreen
 import com.footballiq.kids.core.theme.PitchGreenDark
 import com.footballiq.kids.core.theme.faDigits
-import com.footballiq.kids.data.repo.Achievement
+import com.footballiq.kids.domain.progress.Achievement
 import com.footballiq.kids.domain.engine.CoachMessages
 import com.footballiq.kids.domain.engine.TodayPlan
 import com.footballiq.kids.domain.model.SkillScore
@@ -77,7 +77,7 @@ data class HomeUiState(
     val totalMinutes: Int = 0,
     val currentSkillTitle: String = "",
     val currentSkillScoreFa: String = "",
-    val skillStates: List<Triple<Int, String, SkillScore>> = emptyList(),
+    val skillStates: List<Triple<Int, String, com.footballiq.kids.domain.model.SkillProgress?>> = emptyList(),
     val achievements: List<Achievement> = emptyList(),
     val contentVersion: String = "",
 )
@@ -100,7 +100,9 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                 val progress = container.trainingRepository.allProgress()
                 val totalMinutes = container.trainingRepository.observeTotalMinutes().first()
                 val skillStates = content.skills.map { skill ->
-                    Triple(skill.level, skill.title, learning.progressBySkill[skill.id]?.score ?: SkillScore.UNASSESSED)
+                    // Audit fix: pass the whole progress record so the UI can tell
+                    // "never assessed" apart from "assessed with score 0".
+                    Triple(skill.level, skill.title, learning.progressBySkill[skill.id])
                 }
                 val currentSkill = content.skillById(plan?.skillId ?: content.skills.first().id)
                 val currentProgress = learning.progressBySkill[currentSkill?.id]
@@ -121,7 +123,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                     totalSessions = learning.sessionsCompletedTotal,
                     totalMinutes = totalMinutes,
                     currentSkillTitle = currentSkill?.title ?: "",
-                    currentSkillScoreFa = currentProgress?.score?.labelFa ?: SkillScore.UNASSESSED.labelFa,
+                    currentSkillScoreFa = currentProgress?.scoreLabelFa ?: "هنوز ارزیابی نشده",
                     skillStates = skillStates,
                     achievements = achievements,
                     contentVersion = content.contentVersion,
@@ -261,8 +263,9 @@ fun HomeScreen(
                     modifier = Modifier,
                 ) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(state.skillStates) { (level, title, score) ->
-                            val done = score.value >= SkillScore.RELIABLE.value
+                        items(state.skillStates) { (level, title, progressRecord) ->
+                            val score = progressRecord?.takeIf { it.assessed }?.score ?: SkillScore.NOT_YET
+                            val done = progressRecord?.assessed == true && score.value >= SkillScore.RELIABLE.value
                             Card(
                                 onClick = onOpenAcademy,
                                 colors = CardDefaults.cardColors(

@@ -43,7 +43,7 @@ import androidx.lifecycle.viewModelScope
 import com.footballiq.kids.AppContainer
 import com.footballiq.kids.core.theme.InkSoft
 import com.footballiq.kids.core.theme.faDigits
-import com.footballiq.kids.data.repo.ParentReport
+import com.footballiq.kids.domain.progress.ParentReport
 import com.footballiq.kids.data.repo.ProgressRepository
 import com.footballiq.kids.domain.model.Confidence
 import com.footballiq.kids.domain.model.SkillProgress
@@ -193,7 +193,7 @@ fun ParentScreen(
                 Text("مهارت‌های آموخته‌شده:", style = MaterialTheme.typography.titleSmall)
                 if (report.learnedSkills.isEmpty()) Text("هنوز مهارتی به سطح «مستقل» نرسیده است.", style = MaterialTheme.typography.bodySmall, color = InkSoft)
                 report.learnedSkills.forEach {
-                    Text("✓ ${state.skillTitles[it.skillId] ?: it.skillId} — ${it.score.labelFa}", style = MaterialTheme.typography.bodyMedium)
+                    Text("✓ ${state.skillTitles[it.skillId] ?: it.skillId} — ${it.scoreLabelFa}", style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text("نیازمند تمرین بیشتر:", style = MaterialTheme.typography.titleSmall)
@@ -224,7 +224,7 @@ fun ParentScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(state.skillTitles[progress.skillId] ?: progress.skillId, style = MaterialTheme.typography.titleSmall)
-                                Text("امتیاز فعلی: ${progress.score.labelFa}" + if (progress.parentConfirmed) " • تأیید والد ✓" else "", style = MaterialTheme.typography.bodySmall)
+                                Text("امتیاز فعلی: ${progress.scoreLabelFa}" + if (progress.parentConfirmed) " • تأیید والد ✓" else "", style = MaterialTheme.typography.bodySmall)
                             }
                             OutlinedButton(onClick = { editing = !editing }) { Text(if (editing) "بستن" else "اصلاح") }
                         }

@@ -55,9 +55,13 @@ data class SkillDetailUiState(
     val skill: Skill? = null,
     val lessons: List<Lesson> = emptyList(),
     val assessment: Assessment? = null,
-    val score: SkillScore = SkillScore.UNASSESSED,
+    val score: SkillScore = SkillScore.NOT_YET,
+    /** Audit fix: distinguishes "never assessed" from "assessed with score 0". */
+    val assessed: Boolean = false,
     val practiceCount: Int = 0,
-)
+) { 
+    val scoreLabelFa: String get() = if (assessed) score.labelFa else "هنوز ارزیابی نشده"
+}
 
 class SkillDetailViewModel(private val container: AppContainer) : ViewModel() {
     private val _state = MutableStateFlow(SkillDetailUiState())
@@ -73,7 +77,8 @@ class SkillDetailViewModel(private val container: AppContainer) : ViewModel() {
                 skill = skill,
                 lessons = skill.lessonIds.mapNotNull { content.lessonById(it) },
                 assessment = content.assessments.firstOrNull { it.skillId == skillId && it.type == "SKILL" },
-                score = progress?.score ?: SkillScore.UNASSESSED,
+                score = progress?.score ?: SkillScore.NOT_YET,
+                assessed = progress?.assessed ?: false,
                 practiceCount = progress?.practiceCount ?: 0,
             )
         }
@@ -108,7 +113,7 @@ fun SkillDetailScreen(
         }
         Spacer(Modifier.height(8.dp))
         SectionCard(title = "وضعیت یادگیری") {
-            Text(state.score.labelFa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(state.scoreLabelFa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             Text("تعداد جلسات تمرین: ${faDigits(state.practiceCount)}", style = MaterialTheme.typography.bodySmall, color = InkSoft)
         }
         Spacer(Modifier.height(10.dp))

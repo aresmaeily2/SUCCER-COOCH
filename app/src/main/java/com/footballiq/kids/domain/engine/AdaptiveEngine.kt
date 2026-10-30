@@ -58,11 +58,23 @@ class AdaptiveEngine(private val promotionPolicy: PromotionPolicy = PromotionPol
             )
         }
 
-        // Rule 1 - skill not yet assessed -> introductory practice.
-        if (progress.score == SkillScore.UNASSESSED) {
+        // Rule 1a - skill never assessed -> introductory practice.
+        // Audit fix: "not assessed" is checked with the explicit flag, never
+        // inferred from a numeric score of 0.
+        if (!progress.assessed) {
             return EngineDecision(
                 skillId, EngineAction.INTRODUCE,
                 "این مهارت هنوز ارزیابی نشده است؛ با تمرین مقدماتی شروع می‌کنیم."
+            )
+        }
+
+        // Rule 1b - assessed with the lowest rubric score (0 = "cannot perform the
+        // movement yet") is a REAL assessment result, not a missing one: it leads
+        // to simplified, help-based practice instead of the standard plan.
+        if (progress.score == SkillScore.NOT_YET) {
+            return EngineDecision(
+                skillId, EngineAction.SIMPLIFY_AND_CORRECT,
+                "ارزیابی انجام شده و اجرای حرکت هنوز ممکن نیست؛ اشکالی ندارد! با نسخه ساده‌تر و کمک بزرگ‌ترها ادامه می‌دهیم."
             )
         }
 

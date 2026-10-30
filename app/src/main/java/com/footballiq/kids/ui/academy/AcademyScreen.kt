@@ -51,7 +51,7 @@ import kotlinx.coroutines.launch
 data class AcademyUiState(
     val loading: Boolean = true,
     val skills: List<Skill> = emptyList(),
-    val scores: Map<String, SkillScore> = emptyMap(),
+    val scores: Map<String, com.footballiq.kids.domain.model.SkillProgress?> = emptyMap(),
 )
 
 class AcademyViewModel(private val container: AppContainer) : ViewModel() {
@@ -66,7 +66,7 @@ class AcademyViewModel(private val container: AppContainer) : ViewModel() {
             _state.value = AcademyUiState(
                 loading = false,
                 skills = content.skills,
-                scores = content.skills.associate { it.id to (byId[it.id]?.score ?: SkillScore.UNASSESSED) },
+                scores = content.skills.associate { it.id to byId[it.id] },
             )
         }
     }
@@ -98,7 +98,8 @@ fun AcademyScreen(
             Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         } else {
             state.skills.forEach { skill ->
-                val score = state.scores[skill.id] ?: SkillScore.UNASSESSED
+                val progressRecord = state.scores[skill.id]
+                val score = progressRecord?.takeIf { it.assessed }?.score ?: SkillScore.NOT_YET
                 Card(
                     onClick = { onOpenSkill(skill.id) },
                     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -136,7 +137,7 @@ fun AcademyScreen(
                             )
                         }
                         Text(
-                            score.labelFa,
+                            progressRecord?.scoreLabelFa ?: "هنوز ارزیابی نشده",
                             style = MaterialTheme.typography.labelSmall,
                             color = if (score.value >= SkillScore.RELIABLE.value) Color.White else InkSoft,
                         )

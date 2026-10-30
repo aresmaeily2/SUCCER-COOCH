@@ -34,15 +34,27 @@ class AdaptiveEngineTest {
     )
 
     @Test
-    fun `rule 1 - unassessed skill gets introductory practice`() {
+    fun `rule 1a - never-assessed skill gets introductory practice`() {
+        // Default SkillProgress has assessed=false - a real "not assessed" state.
         val decision = engine.decide("s0", SkillProgress(skillId = "s0"), emptyList())
         assertEquals(EngineAction.INTRODUCE, decision.action)
         assertTrue(decision.reasonFa.contains("ارزیابی نشده"))
     }
 
     @Test
+    fun `rule 1b - assessed with score zero is NOT unassessed and leads to simplified practice`() {
+        // Audit fix regression test: a real assessment with the lowest score (0 =
+        // "cannot perform yet") must produce a DIFFERENT decision than unassessed.
+        val assessedZero = SkillProgress(skillId = "s0", score = SkillScore.NOT_YET, assessed = true)
+        val decision = engine.decide("s0", assessedZero, emptyList())
+        assertEquals(EngineAction.SIMPLIFY_AND_CORRECT, decision.action)
+        assertTrue(decision.reasonFa.contains("ارزیابی انجام شده"))
+        assertTrue(decision.reasonFa.contains("ساده‌تر"))
+    }
+
+    @Test
     fun `rule 6 - pain overrides everything and leads to rest`() {
-        val progress = SkillProgress(skillId = "s0", score = SkillScore.RELIABLE)
+        val progress = SkillProgress(skillId = "s0", score = SkillScore.RELIABLE, assessed = true)
         val decision = engine.decide("s0", progress, listOf(session(1f, fatigue = FatigueReport.PAIN)))
         assertEquals(EngineAction.REST, decision.action)
         assertTrue(decision.reasonFa.contains("درد"))
@@ -50,14 +62,14 @@ class AdaptiveEngineTest {
 
     @Test
     fun `rule 6 - tiredness leads to rest`() {
-        val progress = SkillProgress(skillId = "s0", score = SkillScore.INDEPENDENT_UNSTABLE)
+        val progress = SkillProgress(skillId = "s0", score = SkillScore.INDEPENDENT_UNSTABLE, assessed = true)
         val decision = engine.decide("s0", progress, listOf(session(0.9f, fatigue = FatigueReport.TIRED)))
         assertEquals(EngineAction.REST, decision.action)
     }
 
     @Test
     fun `rule 2 - repeated failures lead to simplification`() {
-        val progress = SkillProgress(skillId = "s0", score = SkillScore.WITH_HELP)
+        val progress = SkillProgress(skillId = "s0", score = SkillScore.WITH_HELP, assessed = true)
         val decision = engine.decide("s0", progress, listOf(session(0.2f, daysAgo = 1), session(0.3f, daysAgo = 2)))
         assertEquals(EngineAction.SIMPLIFY_AND_CORRECT, decision.action)
         assertTrue(decision.reasonFa.contains("ساده‌تر"))
@@ -65,7 +77,7 @@ class AdaptiveEngineTest {
 
     @Test
     fun `rule 3 - independent but unstable gets consolidation`() {
-        val progress = SkillProgress(skillId = "s0", score = SkillScore.INDEPENDENT_UNSTABLE)
+        val progress = SkillProgress(skillId = "s0", score = SkillScore.INDEPENDENT_UNSTABLE, assessed = true)
         val decision = engine.decide("s0", progress, listOf(session(0.6f)))
         assertEquals(EngineAction.CONSOLIDATE, decision.action)
         assertTrue(decision.reasonFa.contains("تثبیت"))
@@ -73,7 +85,7 @@ class AdaptiveEngineTest {
 
     @Test
     fun `rule 5 - weak game application gets simpler applied practice`() {
-        val progress = SkillProgress(skillId = "s0", score = SkillScore.RELIABLE)
+        val progress = SkillProgress(skillId = "s0", score = SkillScore.RELIABLE, assessed = true)
         val decision = engine.decide(
             "s0", progress,
             listOf(session(0.9f, game = false), session(0.2f, game = true, gameRate = 0.2f)),
@@ -86,7 +98,7 @@ class AdaptiveEngineTest {
     fun `rule 4 - reliable evidence proposes advancement`() {
         val progress = SkillProgress(
             skillId = "s0", score = SkillScore.INDEPENDENT_UNSTABLE,
-            evidenceVariety = 2, successSessions = 2,
+            assessed = true, evidenceVariety = 2, successSessions = 2,
         )
         val decision = engine.decide("s0", progress, listOf(session(0.8f, daysAgo = 1), session(0.85f, daysAgo = 3)))
         assertEquals(EngineAction.ADVANCE, decision.action)
@@ -96,7 +108,7 @@ class AdaptiveEngineTest {
     fun `single lucky session never promotes`() {
         val progress = SkillProgress(
             skillId = "s0", score = SkillScore.INDEPENDENT_UNSTABLE,
-            evidenceVariety = 2,
+            assessed = true, evidenceVariety = 2,
         )
         val decision = engine.decide("s0", progress, listOf(session(0.95f)))
         // One good session is not enough for promotion; the unstable score stays
@@ -106,7 +118,7 @@ class AdaptiveEngineTest {
 
     @Test
     fun `every decision carries a visible Persian reason`() {
-        val progress = SkillProgress(skillId = "s0", score = SkillScore.WITH_HELP)
+        val progress = SkillProgress(skillId = "s0", score = SkillScore.WITH_HELP, assessed = true)
         val decision = engine.decide("s0", progress, listOf(session(0.6f)))
         assertTrue(decision.reasonFa.isNotBlank())
     }

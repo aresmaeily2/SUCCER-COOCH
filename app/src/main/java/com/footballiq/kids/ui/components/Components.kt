@@ -192,10 +192,10 @@ fun StepperRow(
     }
 }
 
-/** PRD section 8 score scale 0..3 as selectable cards. */
+/** PRD section 8 score scale 0..3 as selectable cards. Audit fix: score 0 = "cannot do it yet", not "unassessed". */
 @Composable
 fun ScoreScaleRow(selected: Int?, onSelect: (Int) -> Unit) {
-    val labels = listOf("۰\nارزیابی نشده", "۱\nبا راهنمایی", "۲\nمستقل/ناپایدار", "۳\nقابل اتکا")
+    val labels = listOf("۰\nهنوز نمی‌تواند", "۱\nبا راهنمایی", "۲\nمستقل/ناپایدار", "۳\nقابل اتکا")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         labels.forEachIndexed { index, label ->
             val isSel = selected == index
