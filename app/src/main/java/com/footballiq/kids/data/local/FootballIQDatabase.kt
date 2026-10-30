@@ -14,7 +14,7 @@ import androidx.room.RoomDatabase
         AppStateEntity::class,
     ],
     version = 1,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class FootballIQDatabase : RoomDatabase() {
     abstract fun profileDao(): ProfileDao
