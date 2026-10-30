@@ -36,3 +36,14 @@ Where:   GitHub -> Settings -> Developer settings -> Fine-grained personal
 Then:    re-run this probe (or open the Actions tab) for the FINAL commit
          SHA of this mission and record workflow name, run time, result,
          failed jobs and error logs here.
+
+=== FINAL COMMIT PROBE - Fri Oct 30 18:00:15 UTC 2026 ===
+final SHA: ab2e9cb0b84f96ebf0382f2aa474a3a776ebb15e (local == remote)
+{
+  "message": "Resource not accessible by personal access token",
+  "documentation_url": "https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference",
+  "status": "403"
+}
+
+HTTP_CODE:403
+STATUS: still NOT VERIFIED (token lacks Actions:read) - owner must verify via Actions tab or grant read permission
