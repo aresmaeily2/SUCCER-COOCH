@@ -1,0 +1,46 @@
+=== GITHUB API PROBES - 2026-10-30 16:47:33 UTC ===
+
+--- [1] PRs from audit-fixes (GET /pulls?head=...) ---
+[
+
+]
+
+HTTP_CODE:200
+
+--- [2] All open PRs (GET /pulls) ---
+[
+
+]
+
+HTTP_CODE:200
+
+--- [3] Actions runs for branch (GET /actions/runs?branch=audit-fixes) ---
+{
+  "message": "Resource not accessible by personal access token",
+  "documentation_url": "https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository",
+  "status": "403"
+}
+
+HTTP_CODE:403
+
+--- [4] Actions workflows list ---
+{
+  "message": "Resource not accessible by personal access token",
+  "documentation_url": "https://docs.github.com/rest/actions/workflows#list-repository-workflows",
+  "status": "403"
+}
+
+HTTP_CODE:403
+
+--- [5] Check-runs for e6c5dda ---
+{
+  "message": "Resource not accessible by personal access token",
+  "documentation_url": "https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference",
+  "status": "403"
+}
+
+HTTP_CODE:403
+
+--- [6] Token scopes (X-OAuth-Scopes header) ---
+x-accepted-github-permissions: metadata=read
+access-control-expose-headers: ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning

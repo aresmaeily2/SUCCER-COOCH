@@ -1,0 +1,18 @@
+=== APK SIGNATURE VERIFICATION - 2026-10-30 16:52:46 UTC ===
+
+--- download/FootballIQKids-v1.0.1-debug.apk ---
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: cb1dd2a5824f025e282b3e1915923a2142a9ed377c68e2c3b8d6018fac46653f
+verify exit: 0
+package: name='com.footballiq.kids' versionCode='2' versionName='1.0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+
+--- download/FootballIQKids-v1.0.1-release-signed.apk ---
+Signer #1 certificate DN: CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR
+Signer #1 certificate SHA-256 digest: b32fff3113ebd585703600a6de51ebc46bf493c7b955ee117c95a459fe30a7f1
+verify exit: 0
+package: name='com.footballiq.kids' versionCode='2' versionName='1.0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+
+=== KEY MATERIAL IN GIT? (must be empty) ===
+CLEAN: no key material tracked
+--- history check (files ever added) ---
+(empty = never committed in any commit)

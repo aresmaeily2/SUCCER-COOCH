@@ -1,0 +1,46 @@
+=== RELEASE WORKFLOW UNSIGNED-GUARD ANALYSIS - Fri Oct 30 16:53:35 UTC 2026 ===
+
+1) Release build step (android-build.yml lines 70-86):
+   - Secrets present  -> assembleRelease with -PreleaseKeystore -> SIGNED_RELEASE=true
+   - Secrets absent   -> assembleRelease -PunsignedRelease -> SIGNED_RELEASE=false
+                        + ::warning:: 'APK is UNSIGNED'
+
+2) Artifact upload step (lines 94-99):
+   path: app/build/outputs/apk/release/app-release.apk
+   -> unsigned output is named app-release-unsigned.apk (AGP default when
+      no signingConfig), so the upload path does NOT match and the
+      unsigned artifact is NOT uploaded (if-no-files-found: warn).
+   VERIFIED locally: unsigned build produced app-release-unsigned.apk.
+
+3) No release-publishing step exists anywhere in the workflow
+   (no softprops/action-gh-release, no gh release create).
+   GitHub Releases can only be created manually by the owner.
+
+4) Signing inputs (app/build.gradle.kts lines 16-48, 77-89):
+   - Priority: Gradle -P flags > env RELEASE_KEYSTORE_* (GitHub Secrets)
+               > untracked signing.properties (gitignored)
+   - No inputs -> release is UNSIGNED (never debug key).
+   - keystore written from base64 secret to a temp file deleted on JVM exit.
+
+5) Key storage location (outside the repository):
+   /home/z/my-project/download/release-signing/
+     - football-iq-release.keystore  (RSA-2048, alias football-iq-release, 10000 days)
+     - keystore-base64.txt           (ready for GitHub Secret RELEASE_KEYSTORE_BASE64)
+     - keystore-password.txt         (for RELEASE_STORE_PASSWORD / RELEASE_KEY_PASSWORD)
+   Git tracked-file check: CLEAN (see 03-apk-signing-verification.txt)
+
+6) BACKUP STATUS (honest): the keystore exists ONLY in this workspace at the
+   path above. There is NO second copy outside this machine. ACTION REQUIRED
+   by the owner: copy the whole release-signing/ folder to a password manager
+   or encrypted offline storage BEFORE relying on it. If the key is lost,
+   no update can ever be signed with the same identity (Play Store would
+   require a new app entry or Play App Signing enrollment).
+
+7) GitHub Secrets registration (manual - current token has no Secrets scope):
+   Repo -> Settings -> Environments/Actions -> Secrets and variables -> Actions:
+     RELEASE_KEYSTORE_BASE64 = contents of keystore-base64.txt
+     RELEASE_STORE_PASSWORD  = contents of keystore-password.txt
+     RELEASE_KEY_ALIAS       = football-iq-release
+     RELEASE_KEY_PASSWORD    = contents of keystore-password.txt
+   After registration, push any commit (or workflow_dispatch) and confirm the
+   artifact 'football-iq-kids-release-signed' appears with SIGNED_RELEASE=true.

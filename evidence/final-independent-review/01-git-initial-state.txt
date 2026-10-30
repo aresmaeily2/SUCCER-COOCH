@@ -1,0 +1,35 @@
+=== INITIAL STATE RECORDED - 2026-10-30 16:47:14 UTC ===
+
+--- local HEAD (audit-fixes) ---
+e6c5dda45266ca2c547aaad2df5f4599a8fedcd8
+e6c5dda chore(evidence): final re-verification log after sandbox restart (72/72 tests, lint 0 errors, both APKs re-signed & verified)
+
+--- remote refs (ls-remote, authoritative) ---
+e6c5dda45266ca2c547aaad2df5f4599a8fedcd8	refs/heads/audit-fixes
+6d8c3b8727b661c4adf31ea2185513066d26917a	refs/heads/main
+6d8c3b8727b661c4adf31ea2185513066d26917a	refs/tags/v1.0.0
+
+--- working tree status ---
+?? evidence/final-independent-review/
+On branch audit-fixes
+Your branch is up to date with 'origin/audit-fixes'.
+
+
+--- ahead/behind main (local) ---
+13
+0
+
+--- ahead/behind main (remote origin/audit-fixes vs remote origin/main) ---
+13
+0
+
+--- local vs remote sync ---
+e6c5dda45266ca2c547aaad2df5f4599a8fedcd8
+e6c5dda45266ca2c547aaad2df5f4599a8fedcd8
+
+--- tags on remote ---
+6d8c3b8727b661c4adf31ea2185513066d26917a	refs/tags/v1.0.0
+
+--- declared commit e6c5dda exists? ---
+commit
+e6c5dda chore(evidence): final re-verification log after sandbox restart (72/72 tests, lint 0 errors, both APKs re-signed & verified)
