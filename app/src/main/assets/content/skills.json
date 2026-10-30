@@ -1,0 +1,12 @@
+{
+  "skills": [
+    {"id": "s0", "level": 0, "title": "آشنایی", "titleEn": "Introduction", "goal": "شناخت توپ و حرکات پایه", "lessonIds": ["l0-1", "l0-2"]},
+    {"id": "s1", "level": 1, "title": "کنترل اولیه", "titleEn": "Basic Control", "goal": "توقف و لمس توپ", "lessonIds": ["l1-1", "l1-2", "l1-3"]},
+    {"id": "s2", "level": 2, "title": "تسلط بر توپ", "titleEn": "Ball Mastery", "goal": "کنترل با دو پا و در حرکت", "lessonIds": ["l2-1", "l2-2", "l2-3"]},
+    {"id": "s3", "level": 3, "title": "پاس و دریافت", "titleEn": "Passing & Receiving", "goal": "ارسال و کنترل توپ", "lessonIds": ["l3-1", "l3-2", "l3-3"]},
+    {"id": "s4", "level": 4, "title": "دریبل", "titleEn": "Dribbling", "goal": "عبور از موانع و تغییر جهت", "lessonIds": ["l4-1", "l4-2", "l4-3"]},
+    {"id": "s5", "level": 5, "title": "شوت", "titleEn": "Shooting", "goal": "ضربه صحیح و هدف‌گیری", "lessonIds": ["l5-1", "l5-2"]},
+    {"id": "s6", "level": 6, "title": "هوش بازی", "titleEn": "Game Intelligence", "goal": "دیدن فضا و تصمیم‌گیری", "lessonIds": ["l6-1", "l6-2"]},
+    {"id": "s7", "level": 7, "title": "بازی ترکیبی", "titleEn": "Combined Play", "goal": "استفاده از مهارت‌ها در بازی", "lessonIds": ["l7-1", "l7-2"]}
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "plan": [
+    {
+      "week": 1, "theme": "آشنایی با توپ و لمس اولیه",
+      "sessions": [
+        {"type": "A", "title": "آموزش: توپ را بشناس", "skillId": "s0", "lessonId": "l0-1", "exerciseIds": ["ex-w1-a1"]},
+        {"type": "B", "title": "تثبیت: لمس‌های اول با کف پا", "skillId": "s0", "lessonId": "l0-2", "exerciseIds": ["ex-w1-b1"]},
+        {"type": "C", "title": "بازی: توپ‌دزد خانگی", "skillId": "s0", "gameId": "g-w1", "exerciseIds": ["ex-w1-c1"]}
+      ]
+    },
+    {
+      "week": 2, "theme": "توقف توپ و کنترل تعادل",
+      "sessions": [
+        {"type": "A", "title": "آموزش: توقف توپ با داخل پا", "skillId": "s1", "lessonId": "l1-1", "exerciseIds": ["ex-w2-a1"]},
+        {"type": "B", "title": "تثبیت: توقف با کف پا", "skillId": "s1", "lessonId": "l1-2", "exerciseIds": ["ex-w2-b1"]},
+        {"type": "C", "title": "چالش: دقت توقف", "skillId": "s1", "exerciseIds": ["ex-w2-c1"]}
+      ]
+    },
+    {
+      "week": 3, "theme": "تسلط مقدماتی بر توپ",
+      "sessions": [
+        {"type": "A", "title": "آموزش: رانندگی توپ با هر دو پا", "skillId": "s2", "lessonId": "l2-1", "exerciseIds": ["ex-w3-a1"]},
+        {"type": "B", "title": "تثبیت: لمس‌های متناوب", "skillId": "s2", "lessonId": "l2-2", "exerciseIds": ["ex-w3-b1"]},
+        {"type": "C", "title": "بازی: مسیر چمنی", "skillId": "s2", "gameId": "g-w3", "exerciseIds": ["ex-w3-c1"]}
+      ]
+    },
+    {
+      "week": 4, "theme": "دریبل و عبور از موانع",
+      "sessions": [
+        {"type": "A", "title": "آموزش: دریبل پایه", "skillId": "s4", "lessonId": "l4-1", "exerciseIds": ["ex-w4-a1"]},
+        {"type": "B", "title": "تثبیت: عبور از موانع", "skillId": "s4", "lessonId": "l4-2", "exerciseIds": ["ex-w4-b1"]},
+        {"type": "C", "title": "بازی: دروازه‌های دریبل", "skillId": "s4", "gameId": "g-w4", "exerciseIds": ["ex-w4-c1"]}
+      ]
+    },
+    {
+      "week": 5, "theme": "پاس با داخل پا",
+      "sessions": [
+        {"type": "A", "title": "آموزش: پاس با داخل پا", "skillId": "s3", "lessonId": "l3-1", "exerciseIds": ["ex-w5-a1"]},
+        {"type": "B", "title": "تثبیت: پاس به دیوار", "skillId": "s3", "lessonId": "l3-1", "exerciseIds": ["ex-w5-b1"]},
+        {"type": "C", "title": "بازی: مربع پاس", "skillId": "s3", "gameId": "g-w5", "exerciseIds": ["ex-w5-c1"]}
+      ]
+    },
+    {
+      "week": 6, "theme": "دریافت و کنترل اولین لمس",
+      "sessions": [
+        {"type": "A", "title": "آموزش: دریافت با اولین لمس", "skillId": "s3", "lessonId": "l3-2", "exerciseIds": ["ex-w6-a1"]},
+        {"type": "B", "title": "تثبیت: دریافت و پاس", "skillId": "s3", "lessonId": "l3-2", "exerciseIds": ["ex-w6-b1"]},
+        {"type": "C", "title": "بازی: پاس و برو", "skillId": "s3", "gameId": "g-w6", "exerciseIds": ["ex-w6-c1"]}
+      ]
+    },
+    {
+      "week": 7, "theme": "پاس و حرکت",
+      "sessions": [
+        {"type": "A", "title": "آموزش: پاس بزن، حرکت کن", "skillId": "s3", "lessonId": "l3-3", "exerciseIds": ["ex-w7-a1"]},
+        {"type": "B", "title": "تثبیت: زنجیره پاس و دریبل", "skillId": "s3", "lessonId": "l3-3", "exerciseIds": ["ex-w7-b1"]},
+        {"type": "C", "title": "بازی: دو به یک ساده", "skillId": "s3", "gameId": "g-w7", "exerciseIds": ["ex-w7-c1"]}
+      ]
+    },
+    {
+      "week": 8, "theme": "تغییر جهت و سرعت در دریبل",
+      "sessions": [
+        {"type": "A", "title": "آموزش: تغییر جهت با داخل پا", "skillId": "s4", "lessonId": "l4-3", "exerciseIds": ["ex-w8-a1"]},
+        {"type": "B", "title": "تثبیت: دریبل با تغییر سرعت", "skillId": "s4", "lessonId": "l4-3", "exerciseIds": ["ex-w8-b1"]},
+        {"type": "C", "title": "بازی: مسابقه دریبل", "skillId": "s4", "gameId": "g-w8", "exerciseIds": ["ex-w8-c1"]}
+      ]
+    },
+    {
+      "week": 9, "theme": "شوت و هدف‌گیری",
+      "sessions": [
+        {"type": "A", "title": "آموزش: شوت پایه", "skillId": "s5", "lessonId": "l5-1", "exerciseIds": ["ex-w9-a1"]},
+        {"type": "B", "title": "تثبیت: شوت با هدف‌گیری", "skillId": "s5", "lessonId": "l5-2", "exerciseIds": ["ex-w9-b1"]},
+        {"type": "C", "title": "بازی: شوت‌زنی امتیازی", "skillId": "s5", "gameId": "g-w9", "exerciseIds": ["ex-w9-c1"]}
+      ]
+    },
+    {
+      "week": 10, "theme": "ترکیب کنترل، دریبل، پاس و شوت",
+      "sessions": [
+        {"type": "A", "title": "آموزش: زنجیره مهارت‌ها", "skillId": "s7", "lessonId": "l7-1", "exerciseIds": ["ex-w10-a1"]},
+        {"type": "B", "title": "تثبیت: زنجیره با شوت", "skillId": "s7", "lessonId": "l7-1", "exerciseIds": ["ex-w10-b1"]},
+        {"type": "C", "title": "چالش: زنجیره کامل", "skillId": "s7", "exerciseIds": ["ex-w10-c1"]}
+      ]
+    },
+    {
+      "week": 11, "theme": "نگاه‌کردن، فضای آزاد و تصمیم‌گیری",
+      "sessions": [
+        {"type": "A", "title": "آموزش: نگاه قبل از دریافت", "skillId": "s6", "lessonId": "l6-1", "exerciseIds": ["ex-w11-a1"]},
+        {"type": "B", "title": "تثبیت: تشخیص فضای آزاد", "skillId": "s6", "lessonId": "l6-2", "exerciseIds": ["ex-w11-b1"]},
+        {"type": "C", "title": "بازی: رنگ‌ها و تصمیم", "skillId": "s6", "gameId": "g-w11", "exerciseIds": ["ex-w11-c1"]}
+      ]
+    },
+    {
+      "week": 12, "theme": "بازی کوچک و ارزیابی نهایی",
+      "sessions": [
+        {"type": "A", "title": "آموزش: بازی کوچک ساخت‌یافته", "skillId": "s7", "lessonId": "l7-2", "exerciseIds": ["ex-w12-a1"]},
+        {"type": "B", "title": "مرور: ارزیابی دوره‌ای", "skillId": "s7", "lessonId": "l7-2", "exerciseIds": ["ex-w12-b1"]},
+        {"type": "C", "title": "بازی پایانی و جشن", "skillId": "s7", "gameId": "g-w12", "exerciseIds": ["ex-w12-c1"]}
+      ]
+    }
+  ]
+}

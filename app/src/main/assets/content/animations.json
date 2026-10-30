@@ -1,0 +1,209 @@
+{
+  "animations": [
+    {"id": "anim-toe-taps", "title": "تپ‌های نوک پا - اجرای صحیح", "type": "CORRECT", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.5, "y": 0.62, "path": [[0.5, 0.62]]},
+       {"kind": "BALL", "x": 0.5, "y": 0.5, "path": [[0.5, 0.5]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "تماس سبک نوک پا - توپ ثابت می‌ماند"},
+       {"kind": "ZONE", "x": 0.38, "y": 0.36, "w": 0.24, "h": 0.34, "label": "ناحیه تماس"}
+     ]},
+    {"id": "anim-sole-roll", "title": "توپ‌گردی کف پا - اجرای صحیح", "type": "CORRECT", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.5, "y": 0.66, "path": [[0.5, 0.66]]},
+       {"kind": "BALL", "x": 0.5, "y": 0.5, "path": [[0.42, 0.5], [0.58, 0.5], [0.42, 0.5]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "غلتاندن نرم با کف پا - چپ و راست"}
+     ]},
+    {"id": "anim-stop-inside", "title": "توقف با داخل پا - اجرای صحیح", "type": "CORRECT", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.72, "y": 0.5, "path": [[0.72, 0.5]]},
+       {"kind": "BALL", "x": 0.1, "y": 0.5, "path": [[0.1, 0.5], [0.55, 0.5]]},
+       {"kind": "ZONE", "x": 0.58, "y": 0.36, "w": 0.2, "h": 0.28, "label": "نقطه توقف"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "پا شل مثل بالش - کمی عقب‌کشیدن هنگام تماس"}
+     ]},
+    {"id": "anim-stop-sole", "title": "توقف با کف پا - اجرای صحیح", "type": "CORRECT", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.72, "y": 0.5, "path": [[0.72, 0.5]]},
+       {"kind": "BALL", "x": 0.15, "y": 0.5, "path": [[0.15, 0.5], [0.52, 0.5]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "کف پا روی نیمه بالایی توپ - توقف قطعی"}
+     ]},
+    {"id": "anim-drive-both-feet", "title": "رانندگی با دو پا - اجرای صحیح", "type": "CORRECT", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.12, "y": 0.5, "path": [[0.12, 0.5], [0.85, 0.5]]},
+       {"kind": "BALL", "x": 0.18, "y": 0.5, "path": [[0.18, 0.5], [0.92, 0.5]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "لمس کوتاه - دو گام - لمس؛ توپ نزدیک پا"}
+     ]},
+    {"id": "anim-dribble-base", "title": "دریبل پایه - اجرای صحیح", "type": "CORRECT", "durationSec": 7,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.1, "y": 0.62, "path": [[0.1, 0.62], [0.35, 0.35], [0.65, 0.62], [0.9, 0.35]]},
+       {"kind": "BALL", "x": 0.16, "y": 0.6, "path": [[0.16, 0.6], [0.41, 0.33], [0.71, 0.6], [0.96, 0.33]]},
+       {"kind": "CONE", "x": 0.35, "y": 0.8}, {"kind": "CONE", "x": 0.65, "y": 0.8},
+       {"kind": "LABEL", "x": 0.5, "y": 0.12, "label": "سر بالا هر چند لمس - توپ در فاصله یک گام"}
+     ]},
+    {"id": "anim-dribble-gates", "title": "دریبل بین موانع - اجرای صحیح", "type": "CORRECT", "durationSec": 8,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.08, "y": 0.5, "path": [[0.08, 0.5], [0.24, 0.3], [0.4, 0.7], [0.56, 0.3], [0.72, 0.7], [0.9, 0.5]]},
+       {"kind": "BALL", "x": 0.14, "y": 0.5, "path": [[0.14, 0.5], [0.3, 0.28], [0.46, 0.68], [0.62, 0.28], [0.78, 0.68], [0.96, 0.5]]},
+       {"kind": "CONE", "x": 0.32, "y": 0.5}, {"kind": "CONE", "x": 0.48, "y": 0.5}, {"kind": "CONE", "x": 0.64, "y": 0.5}, {"kind": "CONE", "x": 0.8, "y": 0.5},
+       {"kind": "LABEL", "x": 0.5, "y": 0.1, "label": "کاهش سرعت قبل از هر مانع - تماس داخل پا"}
+     ]},
+    {"id": "anim-pass-inside", "title": "پاس با داخل پا - اجرای صحیح", "type": "CORRECT", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.25, "y": 0.55, "path": [[0.25, 0.55], [0.32, 0.55]]},
+       {"kind": "BALL", "x": 0.32, "y": 0.55, "path": [[0.32, 0.55], [0.88, 0.45]]},
+       {"kind": "GOAL", "side": "RIGHT"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "پای تکیه‌گاه رو به هدف - تماس وسط توپ با داخل پا"}
+     ]},
+    {"id": "anim-receive-first-touch", "title": "دریافت با اولین لمس - اجرای صحیح", "type": "CORRECT", "durationSec": 7,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.5, "y": 0.55, "path": [[0.5, 0.55], [0.62, 0.55], [0.62, 0.55]]},
+       {"kind": "BALL", "x": 0.1, "y": 0.5, "path": [[0.1, 0.5], [0.5, 0.5], [0.62, 0.62]]},
+       {"kind": "GOAL", "side": "RIGHT"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.12, "label": "اولین لمس جهت‌دار - آماده‌سازی پاس بعدی"}
+     ]},
+    {"id": "anim-pass-move", "title": "پاس و حرکت - اجرای صحیح", "type": "CORRECT", "durationSec": 8,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.25, "y": 0.6, "path": [[0.25, 0.6], [0.45, 0.35], [0.7, 0.55]]},
+       {"kind": "BALL", "x": 0.25, "y": 0.6, "path": [[0.25, 0.6], [0.85, 0.5], [0.7, 0.55]]},
+       {"kind": "CONE", "x": 0.85, "y": 0.5},
+       {"kind": "LABEL", "x": 0.5, "y": 0.12, "label": "پاس زدی؟ حرکت کن! - فضای خالی دوست توست"}
+     ]},
+    {"id": "anim-change-direction", "title": "تغییر جهت - اجرای صحیح", "type": "CORRECT", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.12, "y": 0.6, "path": [[0.12, 0.6], [0.45, 0.6], [0.48, 0.58], [0.48, 0.22]]},
+       {"kind": "BALL", "x": 0.18, "y": 0.6, "path": [[0.18, 0.6], [0.5, 0.6], [0.52, 0.58], [0.52, 0.14]]},
+       {"kind": "GOAL", "side": "TOP"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.72, "label": "تماس قوی داخل پا + چرخش بدن - مسیر ۹۰ درجه"}
+     ]},
+    {"id": "anim-shoot-basic", "title": "شوت پایه - اجرای صحیح", "type": "CORRECT", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.25, "y": 0.55, "path": [[0.25, 0.55], [0.4, 0.55], [0.48, 0.55]]},
+       {"kind": "BALL", "x": 0.5, "y": 0.55, "path": [[0.5, 0.55], [0.9, 0.55]]},
+       {"kind": "GOAL", "side": "RIGHT"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.16, "label": "بالاتنه روی توپ - تماس با روی پا - ادامه پا به سمت هدف"}
+     ]},
+    {"id": "anim-shoot-target", "title": "شوت هدف‌گیری - اجرای صحیح", "type": "CORRECT", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.28, "y": 0.55, "path": [[0.28, 0.55], [0.42, 0.55], [0.5, 0.55]]},
+       {"kind": "BALL", "x": 0.52, "y": 0.55, "path": [[0.52, 0.55], [0.9, 0.28]]},
+       {"kind": "GOAL", "side": "RIGHT"},
+       {"kind": "ZONE", "x": 0.84, "y": 0.2, "w": 0.1, "h": 0.14, "label": "گوشه"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.8, "label": "نگاه به هدف - تماس کنار توپ - قدرت کافی"}
+     ]},
+    {"id": "anim-scan-before-receive", "title": "نگاه قبل از دریافت - اجرای صحیح", "type": "CORRECT", "durationSec": 7,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.5, "y": 0.6, "path": [[0.5, 0.6], [0.55, 0.55]]},
+       {"kind": "BALL", "x": 0.15, "y": 0.45, "path": [[0.15, 0.45], [0.55, 0.5]]},
+       {"kind": "ZONE", "x": 0.72, "y": 0.16, "w": 0.2, "h": 0.2, "label": "فضای آزاد"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.82, "label": "قبل از توپ: یک نگاه به پشت سر و فضاها"}
+     ]},
+    {"id": "anim-combo-chain", "title": "زنجیره مهارت‌ها - اجرای صحیح", "type": "CORRECT", "durationSec": 9,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.08, "y": 0.65, "path": [[0.08, 0.65], [0.3, 0.65], [0.34, 0.4], [0.6, 0.4], [0.63, 0.42], [0.8, 0.55]]},
+       {"kind": "BALL", "x": 0.14, "y": 0.65, "path": [[0.14, 0.65], [0.36, 0.65], [0.4, 0.38], [0.66, 0.4], [0.69, 0.42], [0.9, 0.6]]},
+       {"kind": "CONE", "x": 0.38, "y": 0.72}, {"kind": "CONE", "x": 0.64, "y": 0.72},
+       {"kind": "GOAL", "side": "RIGHT"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.12, "label": "دریافت ← دریبل ← پاس ← شوت؛ پیوسته و کنترل‌شده"}
+     ]},
+
+    {"id": "err-toe-taps", "title": "خطای رایج: ضربه به توپ", "type": "ERROR", "correctsErrorOf": "anim-toe-taps", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.5, "y": 0.62, "path": [[0.5, 0.62]]},
+       {"kind": "BALL", "x": 0.5, "y": 0.5, "path": [[0.5, 0.5], [0.78, 0.28], [0.78, 0.28]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "خطا: ضربه زدی و توپ پرید! اصلاح: تماس سبک مثل بادکنک"}
+     ]},
+    {"id": "err-sole-roll", "title": "خطای رایج: فشار زیاد در غلتاندن", "type": "ERROR", "correctsErrorOf": "anim-sole-roll", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.4, "y": 0.66, "path": [[0.4, 0.66], [0.66, 0.66]]},
+       {"kind": "BALL", "x": 0.4, "y": 0.5, "path": [[0.4, 0.5], [0.92, 0.5]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "خطا: توپ فرار کرد! اصلاح: فشار کف پا را نصف کن"}
+     ]},
+    {"id": "err-stop-inside", "title": "خطای رایج: پا سفت و توپ پرشی", "type": "ERROR", "correctsErrorOf": "anim-stop-inside", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.72, "y": 0.5, "path": [[0.72, 0.5]]},
+       {"kind": "BALL", "x": 0.1, "y": 0.5, "path": [[0.1, 0.5], [0.66, 0.5], [0.5, 0.16]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.8, "label": "خطا: پا سفت بود! اصلاح: هنگام تماس پا را عقب بکش"}
+     ]},
+    {"id": "err-stop-sole", "title": "خطای رایج: ضربه به توپ هنگام توقف", "type": "ERROR", "correctsErrorOf": "anim-stop-sole", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.72, "y": 0.5, "path": [[0.72, 0.5]]},
+       {"kind": "BALL", "x": 0.15, "y": 0.5, "path": [[0.15, 0.5], [0.6, 0.5], [0.6, 0.5]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.16, "label": "خطا: پا را کوبیدی و توپ رفت! اصلاح: کف پا را آرام روی توپ بگذار"}
+     ]},
+    {"id": "err-drive-both-feet", "title": "خطای رایج: توپ دور از پا", "type": "ERROR", "correctsErrorOf": "anim-drive-both-feet", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.1, "y": 0.5, "path": [[0.1, 0.5], [0.55, 0.5]]},
+       {"kind": "BALL", "x": 0.18, "y": 0.5, "path": [[0.18, 0.5], [0.95, 0.5]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "خطا: توپ دو گام جلوتر است! اصلاح: لمس‌های کوتاه‌تر"}
+     ]},
+    {"id": "err-dribble-base", "title": "خطای رایج: سر پایین در دریبل", "type": "ERROR", "correctsErrorOf": "anim-dribble-base", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.1, "y": 0.62, "path": [[0.1, 0.62], [0.5, 0.62]]},
+       {"kind": "BALL", "x": 0.16, "y": 0.6, "path": [[0.16, 0.6], [0.56, 0.6]]},
+       {"kind": "ZONE", "x": 0.72, "y": 0.2, "w": 0.18, "h": 0.18, "label": "فضایی که ندیدی!"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.82, "label": "خطا: تمام وقت به توپ نگاه کردی. اصلاح: هر ۳ لمس یک نگاه بالا"}
+     ]},
+    {"id": "err-dribble-gates", "title": "خطای رایج: برخورد با موانع", "type": "ERROR", "correctsErrorOf": "anim-dribble-gates", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.08, "y": 0.5, "path": [[0.08, 0.5], [0.28, 0.5], [0.4, 0.5]]},
+       {"kind": "BALL", "x": 0.14, "y": 0.5, "path": [[0.14, 0.5], [0.32, 0.5], [0.4, 0.5]]},
+       {"kind": "CONE", "x": 0.32, "y": 0.5}, {"kind": "CONE", "x": 0.48, "y": 0.5},
+       {"kind": "LABEL", "x": 0.5, "y": 0.78, "label": "خطا: با مانع برخورد کردی! اصلاح: قبل از مانع آرام بگیر"}
+     ]},
+    {"id": "err-pass-inside", "title": "خطای رایج: ضربه با نوک پا", "type": "ERROR", "correctsErrorOf": "anim-pass-inside", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.25, "y": 0.55, "path": [[0.25, 0.55], [0.34, 0.55]]},
+       {"kind": "BALL", "x": 0.34, "y": 0.55, "path": [[0.34, 0.55], [0.85, 0.72]]},
+       {"kind": "GOAL", "side": "RIGHT"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.14, "label": "خطا: نوک پا = پاس نادرست! اصلاح: داخل پا را باز کن"}
+     ]},
+    {"id": "err-receive-first-touch", "title": "خطای رایج: لمس سنگین و دور", "type": "ERROR", "correctsErrorOf": "anim-receive-first-touch", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.5, "y": 0.55, "path": [[0.5, 0.55], [0.5, 0.55]]},
+       {"kind": "BALL", "x": 0.1, "y": 0.5, "path": [[0.1, 0.5], [0.5, 0.5], [0.95, 0.85]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.16, "label": "خطا: توپ پرید جلو! اصلاح: پا را هنگام تماس عقب بکش"}
+     ]},
+    {"id": "err-pass-move", "title": "خطای رایج: وایسادن بعد از پاس", "type": "ERROR", "correctsErrorOf": "anim-pass-move", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.25, "y": 0.6, "path": [[0.25, 0.6]]},
+       {"kind": "BALL", "x": 0.25, "y": 0.6, "path": [[0.25, 0.6], [0.85, 0.5]]},
+       {"kind": "CONE", "x": 0.85, "y": 0.5},
+       {"kind": "ZONE", "x": 0.5, "y": 0.25, "w": 0.2, "h": 0.2, "label": "فضای خالی که رها کردی"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.82, "label": "خطا: بعد از پاس وایسادی! اصلاح: قدم اول فوری به فضا"}
+     ]},
+    {"id": "err-change-direction", "title": "خطای رایج: زاویه باز در تغییر جهت", "type": "ERROR", "correctsErrorOf": "anim-change-direction", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.12, "y": 0.6, "path": [[0.12, 0.6], [0.45, 0.6], [0.45, 0.6]]},
+       {"kind": "BALL", "x": 0.18, "y": 0.6, "path": [[0.18, 0.6], [0.48, 0.6], [0.95, 0.15]]},
+       {"kind": "LABEL", "x": 0.5, "y": 0.78, "label": "خطا: توپ خیلی دور رفت! اصلاح: توپ را نزدیک پا بکش"}
+     ]},
+    {"id": "err-shoot-basic", "title": "خطای رایج: بالاتنه عقب و توپ پرشی", "type": "ERROR", "correctsErrorOf": "anim-shoot-basic", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.25, "y": 0.55, "path": [[0.25, 0.55], [0.42, 0.55], [0.48, 0.55]]},
+       {"kind": "BALL", "x": 0.5, "y": 0.55, "path": [[0.5, 0.55], [0.88, 0.08]]},
+       {"kind": "GOAL", "side": "RIGHT"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.82, "label": "خطا: توپ بالای دروازه رفت! اصلاح: سر و شانه روی توپ"}
+     ]},
+    {"id": "err-shoot-target", "title": "خطای رایج: شوت بی‌هدف", "type": "ERROR", "correctsErrorOf": "anim-shoot-target", "durationSec": 5,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.28, "y": 0.55, "path": [[0.28, 0.55], [0.44, 0.55], [0.5, 0.55]]},
+       {"kind": "BALL", "x": 0.52, "y": 0.55, "path": [[0.52, 0.55], [0.9, 0.72]]},
+       {"kind": "GOAL", "side": "RIGHT"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.16, "label": "خطا: شوت پراکنده! اصلاح: همیشه به یک هدف مشخص بزن"}
+     ]},
+    {"id": "err-scan-before-receive", "title": "خطای رایج: دریافت با سر پایین", "type": "ERROR", "correctsErrorOf": "anim-scan-before-receive", "durationSec": 6,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.5, "y": 0.6, "path": [[0.5, 0.6]]},
+       {"kind": "BALL", "x": 0.15, "y": 0.45, "path": [[0.15, 0.45], [0.5, 0.5]]},
+       {"kind": "ZONE", "x": 0.72, "y": 0.16, "w": 0.2, "h": 0.2, "label": "فضایی که از دست دادی"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.82, "label": "خطا: سر پایین بود! اصلاح: قبل از توپ، یک نگاه به اطراف"}
+     ]},
+    {"id": "err-combo-chain", "title": "خطای رایج: عجله در زنجیره", "type": "ERROR", "correctsErrorOf": "anim-combo-chain", "durationSec": 7,
+     "elements": [
+       {"kind": "PLAYER", "x": 0.08, "y": 0.65, "path": [[0.08, 0.65], [0.34, 0.65], [0.34, 0.65], [0.6, 0.65]]},
+       {"kind": "BALL", "x": 0.14, "y": 0.65, "path": [[0.14, 0.65], [0.36, 0.65], [0.9, 0.2], [0.9, 0.2]]},
+       {"kind": "CONE", "x": 0.38, "y": 0.72}, {"kind": "CONE", "x": 0.64, "y": 0.72},
+       {"kind": "GOAL", "side": "RIGHT"},
+       {"kind": "LABEL", "x": 0.5, "y": 0.1, "label": "خطا: عجله = از دست دادن کنترل. اصلاح: هر مرحله کامل"}
+     ]}
+  ]
+}
