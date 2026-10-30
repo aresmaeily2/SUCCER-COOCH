@@ -40,8 +40,20 @@ data class PlayerProfile(
     val ageYears: Int? = null,
     val experience: Experience = Experience.ZERO,
     val goal: String = "یادگیری اصول و مهارت‌های پایه",
-    val primaryEnvironment: Environment = Environment.HOME,
+    /**
+     * Audit fix (P0): a child may train BOTH at home and on a football field,
+     * so the profile carries a non-empty SET of environments instead of a single
+     * choice. Sessions pick one concrete context when several are available.
+     */
+    val environments: Set<Environment> = setOf(Environment.HOME),
     val equipment: Set<Equipment> = setOf(Equipment.BALL),
     val createdAt: Long = 0L,
     val updatedAt: Long = 0L,
-)
+) {
+    /** Environment used when no explicit session context is chosen. */
+    val defaultEnvironment: Environment
+        get() = environments.firstOrNull() ?: Environment.HOME
+
+    val environmentsLabelFa: String
+        get() = environments.sortedBy { it.ordinal }.joinToString(" + ") { it.labelFa }
+}

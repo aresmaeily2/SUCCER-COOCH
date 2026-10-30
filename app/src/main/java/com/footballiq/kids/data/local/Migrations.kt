@@ -30,5 +30,29 @@ object Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
+    /**
+     * v2 -> v3 (audit fix P0 - training environments):
+     * The profile must support HOME and FIELD at the same time. Room cannot
+     * rename columns portably at minSdk 26, so the single-row table is rebuilt
+     * and every value (including the old single environment) is carried over.
+     */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `profile_new` (`id` INTEGER NOT NULL, " +
+                    "`ageGroup` TEXT NOT NULL, `ageYears` INTEGER, `experience` TEXT NOT NULL, " +
+                    "`goal` TEXT NOT NULL, `environments` TEXT NOT NULL, `equipment` TEXT NOT NULL, " +
+                    "`createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+            )
+            // Old installs had exactly one environment; it becomes the (single) set.
+            db.execSQL(
+                "INSERT INTO `profile_new` (`id`,`ageGroup`,`ageYears`,`experience`,`goal`,`environments`,`equipment`,`createdAt`,`updatedAt`) " +
+                    "SELECT `id`,`ageGroup`,`ageYears`,`experience`,`goal`,`primaryEnvironment`,`equipment`,`createdAt`,`updatedAt` FROM `profile`"
+            )
+            db.execSQL("DROP TABLE `profile`")
+            db.execSQL("ALTER TABLE `profile_new` RENAME TO `profile`")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

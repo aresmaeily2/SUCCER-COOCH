@@ -67,7 +67,7 @@ fun OnboardingScreen(
     var step by remember { mutableStateOf(0) }
     var ageYears by remember { mutableStateOf(11) }
     var experience by remember { mutableStateOf(Experience.ZERO) }
-    var environment by remember { mutableStateOf(Environment.HOME) }
+    var environments by remember { mutableStateOf(setOf(Environment.HOME)) }
     var equipment by remember { mutableStateOf(setOf(Equipment.BALL)) }
     var saving by remember { mutableStateOf(false) }
 
@@ -132,16 +132,27 @@ fun OnboardingScreen(
                 NextButton(enabled = true) { step = 2 }
             }
             2 -> {
-                Text("بیشتر کجا تمرین می‌کنی؟", style = MaterialTheme.typography.titleMedium)
+                Text("کجاها تمرین می‌کنی؟ (چند گزینه مجاز است)", style = MaterialTheme.typography.titleMedium)
+                // Audit fix (P0): a child may train both at home and on a field.
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Environment.entries.forEach { env ->
                         FilterChip(
-                            selected = environment == env,
-                            onClick = { environment = env },
+                            selected = env in environments,
+                            onClick = {
+                                environments = if (env in environments && environments.size > 1) {
+                                    environments - env
+                                } else {
+                                    environments + env
+                                }
+                            },
                             label = { Text(env.labelFa) },
                         )
                     }
                 }
+                Text(
+                    "اگر هر دو را انتخاب کنی، قبل از هر جلسه می‌پرسیم امروز کجا تمرین می‌کنی.",
+                    style = MaterialTheme.typography.bodySmall, color = InkSoft,
+                )
                 Text("هدف آموزشی", style = MaterialTheme.typography.titleMedium)
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Text(
@@ -182,12 +193,12 @@ fun OnboardingScreen(
                                 ageYears = ageYears,
                                 experience = experience,
                                 goal = "یادگیری اصول و مهارت‌های پایه",
-                                primaryEnvironment = environment,
+                                environments = environments,
                                 equipment = equipment,
                             ),
                         ) { onFinish() }
                     },
-                    enabled = !saving && Equipment.BALL in equipment,
+                    enabled = !saving && Equipment.BALL in equipment && environments.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(),

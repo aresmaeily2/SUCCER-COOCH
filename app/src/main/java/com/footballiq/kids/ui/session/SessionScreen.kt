@@ -69,6 +69,9 @@ data class SessionUiState(
     val finishedSuccess: Float = 0f,
     val promoted: Boolean = false,
     val error: String? = null,
+    /** Audit fix (P0): shown when the child can train at HOME and on the FIELD. */
+    val chooseContext: Boolean = false,
+    val envOptions: List<Environment> = emptyList(),
 )
 
 /**
@@ -116,17 +119,15 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
                         }.toMutableList()
                     _state.value = SessionUiState(loading = false, plan = plan, resumedFrom = active)
                 } else if (profile != null) {
-                    val appState = container.profileRepository.ensureAppState(content.contentVersion)
-                    val learning = container.trainingRepository.learningState(appState.currentWeek)
-                    val plan = PlanGenerator().generate(profile, content, learning)
-                    sessionId = container.trainingRepository.startSession(
-                        week = plan.week, sessionType = plan.sessionType, skillId = plan.skillId,
-                        title = plan.title, context = profile.primaryEnvironment,
-                        reasons = plan.reasons,
-                        lessonId = plan.lesson?.id, gameId = plan.game?.id,
-                        exerciseIds = plan.exercises.map { it.id },
-                    )
-                    _state.value = SessionUiState(loading = false, plan = plan)
+                    val options = profile.environments.sortedBy { it.ordinal }
+                    if (options.size > 1) {
+                        // Audit fix (P0): with both HOME and FIELD available the child
+                        // picks today's real training context before the plan is built,
+                        // so field-only exercises are never presented as home exercises.
+                        _state.value = SessionUiState(loading = false, chooseContext = true, envOptions = options)
+                    } else {
+                        startSessionFor(profile, content, options.first())
+                    }
                 } else {
                     _state.value = SessionUiState(loading = false, error = "ابتدا پروفایل بسازید.")
                 }
@@ -134,6 +135,37 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
                 _state.value = SessionUiState(loading = false, error = "خطا: ${e.message}")
             }
         }
+    }
+
+    /** Called from the context chooser when the child has more than one environment. */
+    fun startIn(context: Environment) {
+        viewModelScope.launch {
+            try {
+                val content = container.contentRepository.load()
+                val profile = container.profileRepository.getProfile() ?: return@launch
+                startSessionFor(profile, content, context)
+            } catch (e: Exception) {
+                _state.value = SessionUiState(loading = false, error = "خطا: ${e.message}")
+            }
+        }
+    }
+
+    private suspend fun startSessionFor(
+        profile: com.footballiq.kids.domain.model.PlayerProfile,
+        content: com.footballiq.kids.domain.model.ContentPack,
+        context: Environment,
+    ) {
+        val appState = container.profileRepository.ensureAppState(content.contentVersion)
+        val learning = container.trainingRepository.learningState(appState.currentWeek)
+        val plan = PlanGenerator().generate(profile, content, learning, context)
+        sessionId = container.trainingRepository.startSession(
+            week = plan.week, sessionType = plan.sessionType, skillId = plan.skillId,
+            title = plan.title, context = context,
+            reasons = plan.reasons,
+            lessonId = plan.lesson?.id, gameId = plan.game?.id,
+            exerciseIds = plan.exercises.map { it.id },
+        )
+        _state.value = SessionUiState(loading = false, plan = plan)
     }
 
     fun saveStep(exercise: Exercise, reps: Int, success: Float, difficulty: Difficulty, helpNeeded: Boolean) {
@@ -191,6 +223,7 @@ fun SessionScreen(
         state.error != null -> Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
             Text(state.error ?: "", style = MaterialTheme.typography.bodyLarge)
         }
+        state.chooseContext -> ContextChooser(state.envOptions, onSelected = { viewModel.startIn(it) })
         state.finished -> FinishedStep(state, onFinished)
         state.plan != null -> {
             val plan = state.plan!!
@@ -394,6 +427,37 @@ private fun FatigueStep(onComplete: (FatigueReport) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Audit fix (P0): pick today's real training context when both HOME and FIELD are available. */
+@Composable
+private fun ContextChooser(options: List<Environment>, onSelected: (Environment) -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Spacer(Modifier.height(40.dp))
+        CoachBubble("امروز کجا تمرین می‌کنی؟ برنامه بر اساس محیطی که انتخاب کنی تنظیم می‌شود.")
+        Spacer(Modifier.height(8.dp))
+        options.forEach { env ->
+            Button(
+                onClick = { onSelected(env) },
+                modifier = Modifier.fillMaxWidth().height(64.dp),
+                shape = RoundedCornerShape(18.dp),
+            ) {
+                Text(
+                    env.labelFa,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+        }
+        Text(
+            "تمرین‌های مخصوص زمین، فقط وقتی زمین را انتخاب کنی نمایش داده می‌شوند؛ نسخه امن خانگی آن‌ها در حالت خانه جایگزین می‌شود.",
+            style = MaterialTheme.typography.bodySmall,
+            color = InkSoft,
+        )
     }
 }
 

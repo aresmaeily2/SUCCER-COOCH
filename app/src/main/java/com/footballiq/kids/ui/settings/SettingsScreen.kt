@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,8 @@ data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val contentVersion: String = "",
     val profileInfo: String = "",
+    /** Audit fix (P0): training environments are editable after the program started. */
+    val environments: Set<com.footballiq.kids.domain.model.Environment> = emptySet(),
 )
 
 class SettingsViewModel(private val container: AppContainer) : ViewModel() {
@@ -60,9 +63,23 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                 settings = settings,
                 contentVersion = content.contentVersion,
                 profileInfo = profile?.let { p ->
-                    "گروه سنی: ${p.ageGroup} • محیط: ${p.primaryEnvironment.labelFa} • تجربه: ${p.experience.labelFa}"
+                    "گروه سنی: ${p.ageGroup} • محیط: ${p.environmentsLabelFa} • تجربه: ${p.experience.labelFa}"
                 } ?: "پروفایلی ثبت نشده است.",
+                environments = profile?.environments ?: emptySet(),
             )
+        }
+    }
+
+    /** Audit fix (P0): change the training environment after the program started. */
+    fun toggleEnvironment(env: com.footballiq.kids.domain.model.Environment) {
+        viewModelScope.launch {
+            val current = container.profileRepository.getProfile()?.environments ?: return@launch
+            val next = when (env) {
+                in current -> if (current.size > 1) current - env else return@launch
+                else -> current + env
+            }
+            container.profileRepository.updateEnvironments(next)
+            load()
         }
     }
 
@@ -96,6 +113,22 @@ fun SettingsScreen(
         Spacer(Modifier.height(10.dp))
         SectionCard(title = "پروفایل بازیکن") {
             Text(state.profileInfo, style = MaterialTheme.typography.bodyMedium)
+            if (state.environments.isNotEmpty()) {
+                Text("محیط‌های تمرین (قابل تغییر):", style = MaterialTheme.typography.bodySmall, color = InkSoft)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    com.footballiq.kids.domain.model.Environment.entries.forEach { env ->
+                        FilterChip(
+                            selected = env in state.environments,
+                            onClick = { viewModel.toggleEnvironment(env) },
+                            label = { Text(env.labelFa) },
+                        )
+                    }
+                }
+                Text(
+                    "اگر محیط را تغییر دهید، برنامه جلسه بعد بر اساس آن تنظیم می‌شود؛ تمرین‌های مخصوص زمین فقط در محیط زمین نمایش داده می‌شوند.",
+                    style = MaterialTheme.typography.bodySmall, color = InkSoft,
+                )
+            }
         }
         Spacer(Modifier.height(10.dp))
         SectionCard(title = "صدا و انیمیشن") {
@@ -128,7 +161,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(10.dp))
         SectionCard(title = "درباره") {
-            Text("Football IQ Kids — نسخه ۱.۰.۰", style = MaterialTheme.typography.bodyMedium)
+            Text("Football IQ Kids — نسخه ۱.۰.۱", style = MaterialTheme.typography.bodyMedium)
             Text("نسخه بسته محتوا: ${state.contentVersion}", style = MaterialTheme.typography.bodySmall, color = InkSoft)
             Text(
                 "مجوزهای دستگاه: این برنامه هیچ مجوز حساسی نمی‌خواهد؛ مدیریت اجازه‌ها از تنظیمات اندروید ممکن است.",

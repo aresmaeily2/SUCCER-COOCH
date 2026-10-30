@@ -73,7 +73,7 @@ class ExerciseDetailViewModel(private val container: AppContainer) : ViewModel()
                 exercise = exercise,
                 animation = exercise.animationId?.let { content.animationById(it) },
                 animationsOn = settings.animationsOn,
-                environment = profile?.primaryEnvironment ?: Environment.HOME,
+                environment = profile?.defaultEnvironment ?: Environment.HOME,
             )
         }
     }
@@ -139,7 +139,8 @@ fun ExerciseDetailScreen(
             }
         }
 
-        // Environment-specific variant (PRD 6)
+        // Environment-specific variants (PRD 6) - show the one matching the current
+        // default environment first; with both environments selected both are relevant.
         val variant = when (state.environment) {
             Environment.HOME -> ex.homeVariant
             Environment.FIELD -> ex.outdoorVariant

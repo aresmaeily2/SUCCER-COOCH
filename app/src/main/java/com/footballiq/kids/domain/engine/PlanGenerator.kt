@@ -36,6 +36,7 @@ class PlanGenerator(private val engine: AdaptiveEngine = AdaptiveEngine()) {
         profile: PlayerProfile,
         content: ContentPack,
         state: LearningState,
+        context: Environment = profile.defaultEnvironment,
     ): TodayPlan {
         val week = state.currentWeek.coerceIn(1, 12)
         val weekPlan = content.plan.first { it.week == week }
@@ -107,24 +108,32 @@ class PlanGenerator(private val engine: AdaptiveEngine = AdaptiveEngine()) {
         }
 
         // Environment + equipment filtering (PRD 6: home/outdoor variants).
-        val env = profile.primaryEnvironment
+        // Audit fix (P0): the session context is the environment the child actually
+        // trains in NOW (chosen in-app when several are available). A field-only
+        // exercise is never shown as a home exercise unless it has a valid, safe
+        // home variant or a home alternative of the same skill.
+        val env = context
+        val usedAlternatives = mutableSetOf<String>()
         val kept = mutableListOf<Exercise>()
         for (ex in exercises) {
-            val alternative = findAlternative(content, ex, planned.skillId)
+            val canDoHere = ex.environments.contains(env.id)
+            val alternative = if (canDoHere) null else findAlternative(content, ex, planned.skillId, usedAlternatives)
             when {
-                ex.environments.contains(env.id) -> kept.add(ex)
-                env == Environment.HOME && alternative != null && alternative.id != ex.id -> {
-                    kept.add(alternative); reasons.add("«${ex.titleFa}» برای فضای باز طراحی شده است؛ نسخه خانگی «${alternative.titleFa}» جایگزین شد.")
-                    adjusted = true
-                }
-                env == Environment.HOME && ex.homeVariant != null ->
-                    kept.add(ex) // variant text is shown on the exercise page
-                env == Environment.FIELD && ex.outdoorVariant != null ->
-                    kept.add(ex)
+                canDoHere -> kept.add(ex)
+                // A real alternative exercise of the same skill is preferred.
                 alternative != null && alternative.environments.contains(env.id) -> {
-                    kept.add(alternative); adjusted = true
-                    reasons.add("«${ex.titleFa}» در این محیط قابل اجرا نیست؛ «${alternative.titleFa}» جایگزین شد.")
+                    usedAlternatives += alternative.id
+                    kept.add(alternative)
+                    adjusted = true
+                    reasons.add(
+                        "«${ex.titleFa}» برای ${env.labelFa} طراحی شده است؛ نسخه «${alternative.titleFa}» جایگزین شد."
+                    )
                 }
+                // Otherwise the in-place variant text (safe home/outdoor adaptation) is used.
+                env == Environment.HOME && ex.homeVariant != null -> {
+                    kept.add(ex) // variant text is shown on the exercise page
+                }
+                env == Environment.FIELD && ex.outdoorVariant != null -> kept.add(ex)
                 else -> {
                     warnings.add("تمرین «${ex.titleFa}» در محیط انتخابی شما قابل اجرا نیست و حذف شد.")
                     adjusted = true
@@ -158,11 +167,17 @@ class PlanGenerator(private val engine: AdaptiveEngine = AdaptiveEngine()) {
         )
     }
 
-    /** Home-friendly alternative exercise for the same skill (content defines them). */
-    private fun findAlternative(content: ContentPack, ex: Exercise, skillId: String): Exercise? {
-        if (ex.id.endsWith("-alt")) return ex
+    /** Home-friendly alternative exercise for the same skill; never reused inside one plan. */
+    private fun findAlternative(
+        content: ContentPack,
+        ex: Exercise,
+        skillId: String,
+        usedAlternatives: Set<String>,
+    ): Exercise? {
+        if (ex.id.endsWith("-alt")) return null
         return content.exercises.firstOrNull {
-            it.skillId == skillId && it.id.endsWith("-alt") && it.id != ex.id
+            it.skillId == skillId && it.id.endsWith("-alt") &&
+                it.id != ex.id && it.id !in usedAlternatives
         }
     }
 

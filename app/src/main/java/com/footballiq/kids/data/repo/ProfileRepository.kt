@@ -44,19 +44,34 @@ class ProfileRepository(
                 ageYears = profile.ageYears,
                 experience = profile.experience.id,
                 goal = profile.goal,
-                primaryEnvironment = profile.primaryEnvironment.id,
+                environments = profile.environments.sortedBy { it.ordinal }.joinToString(",") { it.id },
                 equipment = json.encodeToString(profile.equipment.map { it.id }),
                 createdAt = existed?.createdAt ?: now,
                 updatedAt = now,
             )
         )
         if (existed == null) {
-            // Seed all skills as UNASSESSED and start at week 1.
+            // Seed all skills as not-yet-assessed and start at week 1.
             skillIds.forEach { skillId ->
                 skillProgressDao.upsert(SkillProgressEntity(skillId = skillId, updatedAt = now))
             }
             appStateDao.upsert(AppStateEntity(id = 1, currentWeek = 1, sessionsCompleted = 0, contentVersion = contentVersion))
         }
+    }
+
+    /**
+     * Audit fix (P0): the training environment must be changeable after the
+     * program has started. Everything else in the profile is preserved.
+     */
+    suspend fun updateEnvironments(environments: Set<Environment>) {
+        val entity = profileDao.get() ?: return
+        require(environments.isNotEmpty()) { "at least one environment must stay selected" }
+        profileDao.upsert(
+            entity.copy(
+                environments = environments.sortedBy { it.ordinal }.joinToString(",") { it.id },
+                updatedAt = System.currentTimeMillis(),
+            )
+        )
     }
 
     suspend fun deleteEverything() {
@@ -76,7 +91,9 @@ class ProfileRepository(
         ageYears = ageYears,
         experience = Experience.from(experience),
         goal = goal,
-        primaryEnvironment = Environment.from(primaryEnvironment),
+        environments = runCatching {
+            environments.split(",").mapNotNull { Environment.from(it) }.toSet()
+        }.getOrDefault(emptySet()).ifEmpty { setOf(Environment.from("HOME")) },
         equipment = runCatching {
             json.decodeFromString<List<String>>(equipment).mapNotNull { Equipment.from(it) }.toSet()
         }.getOrDefault(setOf(Equipment.BALL)),

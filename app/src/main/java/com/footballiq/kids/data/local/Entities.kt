@@ -12,7 +12,8 @@ data class ProfileEntity(
     val ageYears: Int?,
     val experience: String,
     val goal: String,
-    val primaryEnvironment: String,
+    /** v3 (audit fix): CSV of environment ids, e.g. "HOME,FIELD" - both may be selected. */
+    val environments: String,
     /** JSON array of equipment ids */
     val equipment: String,
     val createdAt: Long,
