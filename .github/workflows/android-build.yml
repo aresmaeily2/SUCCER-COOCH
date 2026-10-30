@@ -86,8 +86,17 @@ jobs:
           if-no-files-found: warn
 
       # Release builds are signed ONLY with the dedicated keystore provided
-      # through GitHub Secrets (see docs/release-signing.md). If the secrets
-      # are absent the job stays green but produces an UNSIGNED apk and says so.
+      # through GitHub Secrets (see docs/release-signing.md).
+      # Run #13 taught the third failure layer: the owner HAS registered
+      # RELEASE_KEYSTORE_BASE64, but the decoded content was not a readable
+      # keystore (keytool: 'Tag number over 30 is not supported') and gradle
+      # crashed in :app:packageRelease - red CI on owner-side data, not code.
+      # Policy (same spirit as the original no-secrets branch, extended):
+      #   secrets absent  -> green, UNSIGNED apk, ::warning::
+      #   secrets broken  -> green, UNSIGNED apk, ::error:: with the diagnosis
+      #   secrets valid   -> green, SIGNED apk
+      # A broken signing secret must never mask itself as a code failure, nor
+      # slip through silently. No Release is ever published by this workflow.
       - name: Build release APK
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -97,9 +106,17 @@ jobs:
         run: |
           if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
             echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > /tmp/release.keystore
-            ./gradlew assembleRelease -PreleaseKeystore=/tmp/release.keystore --stacktrace
-            rm -f /tmp/release.keystore
-            echo "SIGNED_RELEASE=true" >> "$GITHUB_ENV"
+            if keytool -list -keystore /tmp/release.keystore -storepass "${RELEASE_STORE_PASSWORD:-}" >/dev/null 2>&1; then
+              ./gradlew assembleRelease -PreleaseKeystore=/tmp/release.keystore --stacktrace
+              rm -f /tmp/release.keystore
+              echo "SIGNED_RELEASE=true" >> "$GITHUB_ENV"
+            else
+              file /tmp/release.keystore || true
+              rm -f /tmp/release.keystore
+              echo "SIGNED_RELEASE=false" >> "$GITHUB_ENV"
+              echo "::error::RELEASE_KEYSTORE_BASE64 is set but does not decode to a keystore readable by keytool (run 13 diagnosis: 'Tag number over 30 is not supported' - corrupted base64 content, wrong file, or a store password mismatch). Falling back to UNSIGNED release apk; the owner must re-register the four RELEASE_* secrets."
+              ./gradlew assembleRelease -PunsignedRelease --stacktrace
+            fi
           else
             ./gradlew assembleRelease -PunsignedRelease --stacktrace
             echo "SIGNED_RELEASE=false" >> "$GITHUB_ENV"
@@ -112,9 +129,16 @@ jobs:
           name: football-iq-kids-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload release APK
+      - name: Upload signed release APK
+        if: env.SIGNED_RELEASE == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: football-iq-kids-release-signed
           path: app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: warn
+
+      - name: Upload unsigned release APK
+        if: env.SIGNED_RELEASE == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-iq-kids-release-UNSIGNED
+          path: app/build/outputs/apk/release/app-release-unsigned.apk

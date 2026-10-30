@@ -1,0 +1,18 @@
+=== P0-6 STAGE 6 cont. - CI FIX ITERATIONS (live Actions data) - 2026-10-30 19:55:31 UTC ===
+
+run #12 id=41117133559 sha=5606406 (drop setup-android@v3) -> FAILED at new 'Verify Android SDK
+     toolchain' step: runner images no longer put sdkmanager on PATH ('which sdkmanager' exit 1);
+     ANDROID_HOME is set. setup-android@v3 used to do PATH setup as a side effect.
+
+run #13 id=41117452967 sha=b89983a (locate sdkmanager + export GITHUB_PATH) -> toolchain step OK,
+     install packages OK, content VALID, assembleDebug OK, testDebugUnitTest OK (116 tests green in CI),
+     lintDebug OK, FAILED only in 'Build release APK':
+       KeytoolException: Failed to read key from store /tmp/release*.keystore:
+       'Tag number over 30 is not supported'
+     => OWNER HAS REGISTERED RELEASE_KEYSTORE_BASE64 (secret present!), but the decoded
+     content is NOT a readable keystore - owner-side data problem, not code.
+
+fix #3: release step validates the decoded keystore with keytool BEFORE gradle; broken/absent
+     secrets -> green run + UNSIGNED apk + loud ::error::/::warning:: annotation with diagnosis;
+     artifact names now split signed vs UNSIGNED.
+
