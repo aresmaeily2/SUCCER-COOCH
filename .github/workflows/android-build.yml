@@ -27,14 +27,26 @@ jobs:
       # the SDK repository — sdkmanager exits 1 ("Failed to find package
       # 'tools'") before a single line of project code is ever compiled.
       # The GitHub ubuntu-latest runner image already ships the Android SDK
-      # (ANDROID_HOME=/usr/local/lib/android/sdk, cmdline-tools + sdkmanager
-      # on PATH), so this step only verifies the toolchain is usable; the
-      # exact packages the project needs are pinned by the NEXT step.
+      # (ANDROID_HOME=/usr/local/lib/android/sdk) but recent runner images do
+      # NOT put sdkmanager on PATH - see the step below.
       - name: Verify Android SDK toolchain
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          which sdkmanager
-          sdkmanager --version
+          # Runner images ship cmdline-tools under a versioned directory and
+          # (since late 2025 images) do NOT put sdkmanager on PATH anymore -
+          # run #12 failed exactly there ('which sdkmanager' exit 1). Locate
+          # the binary, verify it runs, and export its directory to
+          # GITHUB_PATH so every later step can call bare `sdkmanager`.
+          SDKM="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n1)"
+          if [ -z "$SDKM" ]; then
+            echo "sdkmanager not found under $ANDROID_HOME/cmdline-tools"
+            exit 1
+          fi
+          echo "sdkmanager found at: $SDKM"
+          "$SDKM" --version
+          TOOLBIN="$(cd "$(dirname "$SDKM")" && pwd)"
+          echo "$TOOLBIN" >> "$GITHUB_PATH"
+          echo "Exported to GITHUB_PATH: $TOOLBIN"
 
       - name: Install exact SDK packages
         run: |
