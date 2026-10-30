@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.engine.PlanGeneratorTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T15:37:58" hostname="c-6ae48af2-14127d0f-a17084e6b508" time="0.009">
+  <properties/>
+  <testcase name="rest decision keeps the engine reasons visible" classname="com.footballiq.kids.engine.PlanGeneratorTest" time="0.001"/>
+  <testcase name="session type advances A-B-C with completed sessions" classname="com.footballiq.kids.engine.PlanGeneratorTest" time="0.001"/>
+  <testcase name="week 1 session A returns the planned exercise with warmup and cooldown" classname="com.footballiq.kids.engine.PlanGeneratorTest" time="0.005"/>
+  <testcase name="fatigue produces an active-rest plan instead of the full session" classname="com.footballiq.kids.engine.PlanGeneratorTest" time="0.002"/>
+  <testcase name="field-only exercise is replaced by the home alternative for a home player" classname="com.footballiq.kids.engine.PlanGeneratorTest" time="0.0"/>
+  <testcase name="missing equipment produces a warning" classname="com.footballiq.kids.engine.PlanGeneratorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

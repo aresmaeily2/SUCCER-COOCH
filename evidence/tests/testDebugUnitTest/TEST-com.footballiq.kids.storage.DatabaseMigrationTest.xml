@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.storage.DatabaseMigrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-30T15:38:06" hostname="c-6ae48af2-14127d0f-a17084e6b508" time="0.291">
+  <properties/>
+  <testcase name="production builder opens a fresh database without destructive fallback" classname="com.footballiq.kids.storage.DatabaseMigrationTest" time="0.148"/>
+  <testcase name="upgrade 1 to 3 preserves profile, progress, sessions, assessments and recovers assessed state" classname="com.footballiq.kids.storage.DatabaseMigrationTest" time="0.143"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

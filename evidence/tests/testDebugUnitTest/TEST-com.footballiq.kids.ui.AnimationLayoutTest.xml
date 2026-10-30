@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.ui.AnimationLayoutTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T15:38:07" hostname="c-6ae48af2-14127d0f-a17084e6b508" time="0.026">
+  <properties/>
+  <testcase name="zone near the canvas edge is clamped inside" classname="com.footballiq.kids.ui.AnimationLayoutTest" time="0.002"/>
+  <testcase name="real animations json parses with the w and h fields intact" classname="com.footballiq.kids.ui.AnimationLayoutTest" time="0.004"/>
+  <testcase name="zone uses the w and h from the json" classname="com.footballiq.kids.ui.AnimationLayoutTest" time="0.001"/>
+  <testcase name="all element kinds of the real pack are supported and within canvas coordinates" classname="com.footballiq.kids.ui.AnimationLayoutTest" time="0.006"/>
+  <testcase name="zone without w and h can derive its size from the first path point" classname="com.footballiq.kids.ui.AnimationLayoutTest" time="0.001"/>
+  <testcase name="every zone of the real pack renders visible and inside the canvas on both screen sizes" classname="com.footballiq.kids.ui.AnimationLayoutTest" time="0.003"/>
+  <testcase name="zone keeps proportions between small and large screens" classname="com.footballiq.kids.ui.AnimationLayoutTest" time="0.001"/>
+  <testcase name="zone without w and h falls back to a safe default instead of collapsing" classname="com.footballiq.kids.ui.AnimationLayoutTest" time="0.001"/>
+  <testcase name="extremely small zone is enlarged to stay visible" classname="com.footballiq.kids.ui.AnimationLayoutTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

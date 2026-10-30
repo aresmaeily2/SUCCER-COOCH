@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.engine.AdaptiveEngineTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-30T15:37:58" hostname="c-6ae48af2-14127d0f-a17084e6b508" time="0.049">
+  <properties/>
+  <testcase name="rule 5 - weak game application gets simpler applied practice" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.037"/>
+  <testcase name="single lucky session never promotes" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.002"/>
+  <testcase name="rule 1b - assessed with score zero is NOT unassessed and leads to simplified practice" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.001"/>
+  <testcase name="rule 6 - pain overrides everything and leads to rest" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.0"/>
+  <testcase name="rule 1a - never-assessed skill gets introductory practice" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.0"/>
+  <testcase name="rule 4 - reliable evidence proposes advancement" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.002"/>
+  <testcase name="rule 6 - tiredness leads to rest" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.001"/>
+  <testcase name="rule 3 - independent but unstable gets consolidation" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.001"/>
+  <testcase name="every decision carries a visible Persian reason" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.002"/>
+  <testcase name="rule 2 - repeated failures lead to simplification" classname="com.footballiq.kids.engine.AdaptiveEngineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

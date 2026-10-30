@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.storage.ProfileSessionFlowTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T15:38:06" hostname="c-6ae48af2-14127d0f-a17084e6b508" time="0.601">
+  <properties/>
+  <testcase name="profile creation seeds all skills unassessed and week 1" classname="com.footballiq.kids.storage.ProfileSessionFlowTest" time="0.11"/>
+  <testcase name="everything works without any network dependency" classname="com.footballiq.kids.storage.ProfileSessionFlowTest" time="0.095"/>
+  <testcase name="repeated low success leads to a simplified plan for the next session" classname="com.footballiq.kids.storage.ProfileSessionFlowTest" time="0.111"/>
+  <testcase name="completing three sessions advances the week and records skill evidence" classname="com.footballiq.kids.storage.ProfileSessionFlowTest" time="0.1"/>
+  <testcase name="one lucky session never promotes even across an app restart" classname="com.footballiq.kids.storage.ProfileSessionFlowTest" time="0.086"/>
+  <testcase name="an interrupted session persists incrementally and resumes exactly" classname="com.footballiq.kids.storage.ProfileSessionFlowTest" time="0.099"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

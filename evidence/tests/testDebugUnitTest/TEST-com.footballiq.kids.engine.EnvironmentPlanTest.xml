@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.engine.EnvironmentPlanTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T15:37:58" hostname="c-6ae48af2-14127d0f-a17084e6b508" time="0.033">
+  <properties/>
+  <testcase name="field-only profile keeps field exercises untouched" classname="com.footballiq.kids.engine.EnvironmentPlanTest" time="0.009"/>
+  <testcase name="home-only profile never receives a field-only exercise without home replacement" classname="com.footballiq.kids.engine.EnvironmentPlanTest" time="0.007"/>
+  <testcase name="environment change never removes an essential skill from the program" classname="com.footballiq.kids.engine.EnvironmentPlanTest" time="0.004"/>
+  <testcase name="changing environment after the program started adapts the next plan" classname="com.footballiq.kids.engine.EnvironmentPlanTest" time="0.0"/>
+  <testcase name="both environments - plan is never emptier than each single environment plan" classname="com.footballiq.kids.engine.EnvironmentPlanTest" time="0.007"/>
+  <testcase name="home-only profile keeps at least one exercise per session" classname="com.footballiq.kids.engine.EnvironmentPlanTest" time="0.002"/>
+  <testcase name="both environments - choosing HOME filters like home, choosing FIELD like field" classname="com.footballiq.kids.engine.EnvironmentPlanTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.storage.AssessmentStorageTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T15:38:04" hostname="c-6ae48af2-14127d0f-a17084e6b508" time="2.311">
+  <properties/>
+  <testcase name="a fresh skill is stored as never assessed" classname="com.footballiq.kids.storage.AssessmentStorageTest" time="2.005"/>
+  <testcase name="app state helper is independent of assessments" classname="com.footballiq.kids.storage.AssessmentStorageTest" time="0.045"/>
+  <testcase name="parent adjustment with score zero also counts as assessed" classname="com.footballiq.kids.storage.AssessmentStorageTest" time="0.055"/>
+  <testcase name="assessment on a skill without prior row creates an assessed row" classname="com.footballiq.kids.storage.AssessmentStorageTest" time="0.045"/>
+  <testcase name="recording an assessment with score zero stays a real assessment after reload" classname="com.footballiq.kids.storage.AssessmentStorageTest" time="0.08"/>
+  <testcase name="recording intermediate and top scores preserves their values" classname="com.footballiq.kids.storage.AssessmentStorageTest" time="0.081"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
