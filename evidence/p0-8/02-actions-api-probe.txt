@@ -1,0 +1,17 @@
+=== P0-8 — پروب GitHub Actions پس از push — 6c184dbb321b (کد: a56e006152ea) ===
+تاریخ: 2026-10-30T19:03:02.509333Z
+
+--- actions/runs?head_sha=a56e006152ea -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository","status":"403"}
+--- commits/a56e006152ea/check-runs -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference","status":"403"}
+
+--- actions/runs?head_sha=6c184dbb321b -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository","status":"403"}
+--- commits/6c184dbb321b/check-runs -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference","status":"403"}
+
+نتیجه: هر سه اندپوینت Actions در سطح مجوز مسدودند (403 'Resource not accessible by personal access token').
+موانع مستقل از SHA است — توکن Fine-grained فعلی مجوز Actions:read ندارد.
+درخواست از مالک: Settings → Developer settings → Fine-grained tokens → Repository permissions → Actions: Read-only
+هیچ اجرای Workflow قابل مشاهده/تأیید نبود → NOT VERIFIED (بدون هیچ موفقیت فرضی).
