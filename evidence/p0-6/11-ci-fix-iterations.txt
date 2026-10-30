@@ -16,3 +16,23 @@ fix #3: release step validates the decoded keystore with keytool BEFORE gradle; 
      secrets -> green run + UNSIGNED apk + loud ::error::/::warning:: annotation with diagnosis;
      artifact names now split signed vs UNSIGNED.
 
+
+run #14 id=41119188161 sha=b5d803e (keytool pre-validation + unsigned fallback) ->
+     STILL FAILED in 'Build release APK'. Diagnosis: the workflow correctly detected
+     the broken secret and ran 'assembleRelease -PunsignedRelease', but
+     app/build.gradle.kts NEVER IMPLEMENTED -PunsignedRelease: its own signing
+     logic re-read RELEASE_KEYSTORE_BASE64 from the environment (injected into the
+     gradle process by the step's env block) and force-signed with the invalid
+     keystore -> same 'Tag number over 30 is not supported' crash in
+     :app:packageRelease. Note the random temp filename in the error
+     (/tmp/release<random>.keystore) - it comes from File.createTempFile inside
+     build.gradle.kts, NOT from the workflow path (/tmp/release.keystore).
+
+fix #4: build.gradle.kts now honors an explicit -PunsignedRelease request with the
+     highest precedence (unsignedReleaseRequested && ... in releaseSigningConfigured).
+     Local verification of the exact CI scenario:
+       RELEASE_KEYSTORE_BASE64=<invalid b64> + all 4 fake env secrets
+       + './gradlew assembleRelease -PunsignedRelease'
+       -> BUILD SUCCESSFUL, app-release-unsigned.apk produced, apksigner:
+          'DOES NOT VERIFY - Missing META-INF/MANIFEST.MF' (correctly unsigned).
+     testDebugUnitTest re-run after the build-script change: 116/116 green.

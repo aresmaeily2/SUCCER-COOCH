@@ -23,6 +23,16 @@ val releaseKeystorePath: String? = (
     )
 val releaseKeystoreBase64: String? = System.getenv("RELEASE_KEYSTORE_BASE64")
 
+// P0-6 CI fix (run #13/#14 evidence, evidence/p0-6/11-ci-fix-iterations.txt):
+// an explicit -PunsignedRelease request must WIN over any ambient signing
+// inputs (GitHub Secrets env, signing.properties). Until this flag was honored,
+// the workflow's documented fallback - "broken signing secret -> green run with
+// an UNSIGNED apk and a loud error" - was impossible: gradle ignored the flag
+// and crashed in :app:packageRelease on the invalid secret, turning an
+// owner-side data problem into a red CI run. With the flag absent, signing
+// behaves exactly as before (valid secrets -> signed apk; no secrets -> unsigned).
+val unsignedReleaseRequested = project.hasProperty("unsignedRelease")
+
 val signingPropsFile = rootProject.file("signing.properties")
 val signingProps = Properties().apply {
     if (signingPropsFile.exists()) {
@@ -46,7 +56,8 @@ val releaseKeyPassword: String? = (
         ?: signingProps.getProperty("keyPassword")
     )
 val releaseSigningConfigured =
-    (releaseKeystorePath != null || releaseKeystoreBase64 != null) &&
+    !unsignedReleaseRequested &&
+        (releaseKeystorePath != null || releaseKeystoreBase64 != null) &&
         releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
 
 android {
