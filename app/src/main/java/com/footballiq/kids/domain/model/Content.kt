@@ -118,7 +118,19 @@ data class GameScenario(
     /** Audit fix (P0): a real single-player adaptation, required for every game that needs another person. */
     val soloVariant: String? = null,
     val animationId: String? = null,
-)
+    /**
+     * P0-6 fix (finding F-1): environments the whole game is playable in.
+     * Default is BOTH environments so older content packs that predate this
+     * field keep working unchanged - a missing field must never cause a game
+     * to be silently dropped (backward compatibility requirement). New packs
+     * must declare it explicitly and the content validator enforces non-empty,
+     * valid values.
+     */
+    val environments: List<String> = listOf("HOME", "FIELD"),
+) {
+    /** True when the game can run in the given environment id (HOME/FIELD). */
+    fun playableIn(environmentId: String): Boolean = environments.contains(environmentId)
+}
 
 /** Data-driven 2D motion diagram rendered by MotionDiagram composable. */
 @Serializable

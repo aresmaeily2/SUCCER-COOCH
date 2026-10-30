@@ -27,6 +27,11 @@ object ContentValidator {
         pack.games.forEach { g ->
             if (g.skillId !in skillIds) errors.add("game ${g.id}: unknown skill ${g.skillId}")
             g.animationId?.let { if (it !in animationIds) errors.add("game ${g.id}: unknown animation $it") }
+            // P0-6 fix (F-1): games must declare where they can actually run.
+            val validEnvIds = setOf("HOME", "FIELD")
+            if (g.environments.isEmpty()) errors.add("game ${g.id}: no environments defined")
+            g.environments.filter { it !in validEnvIds }
+                .forEach { errors.add("game ${g.id}: unknown environment $it") }
         }
         pack.plan.forEach { w ->
             w.sessions.forEach { s ->

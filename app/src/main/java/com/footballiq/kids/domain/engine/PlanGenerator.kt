@@ -68,6 +68,10 @@ class PlanGenerator(private val engine: AdaptiveEngine = AdaptiveEngine()) {
 
         val lesson = planned.lessonId?.let { content.lessonById(it) }
 
+        // P0-6 fix (F-1): the session context is known before any content is
+        // selected, so BOTH exercises and games are filtered against it.
+        val env = context
+
         // CONSOLIDATE (rule 3): on a C game day, swap the game for a consolidation drill.
         var exerciseIds = planned.exerciseIds.toMutableList()
         var game: GameScenario? = planned.gameId?.let { content.gameById(it) }
@@ -81,13 +85,38 @@ class PlanGenerator(private val engine: AdaptiveEngine = AdaptiveEngine()) {
         }
 
         // SIMPLIFY_APPLIED (rule 5): replace the game with the previous week's simpler game.
+        // P0-6 fix (F-1): candidates must be playable in the session context AND
+        // of the SAME skill - a different-skill game would record its success rate
+        // as game evidence for the session's skill and corrupt rule-5 data.
         if (decision.action == EngineAction.SIMPLIFY_APPLIED && game != null && week > 1) {
-            val simpler = content.games.lastOrNull { it.week < week && it.skillId == planned.skillId }
-                ?: content.games.lastOrNull { it.week < week }
+            val simpler = content.games.lastOrNull {
+                it.week < week && it.skillId == planned.skillId && it.playableIn(env.id)
+            }
             if (simpler != null && simpler.id != game.id) {
                 game = simpler
                 adjusted = true
             }
+        }
+
+        // P0-6 fix (F-1): a field-only game is never presented as a home game
+        // (and vice versa). Prefer a real same-skill alternative playable here;
+        // otherwise drop the game with an explicit warning. The session's
+        // exercises still carry the skill, so nothing is lost from the
+        // 12-week program (PRD 6).
+        if (game != null && !game.playableIn(env.id)) {
+            val replacement = findGameAlternative(content, game, planned.skillId, env)
+            if (replacement != null) {
+                reasons.add(
+                    "بازی «${game.title}» برای ${env.labelFa} مناسب نیست؛ بازی «${replacement.title}» جایگزین شد."
+                )
+                game = replacement
+            } else {
+                warnings.add(
+                    "بازی «${game.title}» در ${env.labelFa} قابل اجرا نیست و حذف شد؛ تمرین‌های اصلی جلسه حفظ شده‌اند."
+                )
+                game = null
+            }
+            adjusted = true
         }
 
         var exercises = exerciseIds.mapNotNull { content.exerciseById(it) }.toMutableList()
@@ -112,7 +141,6 @@ class PlanGenerator(private val engine: AdaptiveEngine = AdaptiveEngine()) {
         // trains in NOW (chosen in-app when several are available). A field-only
         // exercise is never shown as a home exercise unless it has a valid, safe
         // home variant or a home alternative of the same skill.
-        val env = context
         val usedAlternatives = mutableSetOf<String>()
         val kept = mutableListOf<Exercise>()
         for (ex in exercises) {
@@ -166,6 +194,22 @@ class PlanGenerator(private val engine: AdaptiveEngine = AdaptiveEngine()) {
             warnings = warnings,
         )
     }
+
+    /**
+     * P0-6 fix (F-1): alternative game playable in the given environment.
+     * ONLY a same-skill game qualifies (goal-matched replacement): the session
+     * result records the game success rate against the session's skill, so a
+     * different-skill game would corrupt the engine's rule-5 evidence. When no
+     * same-skill alternative exists the game is dropped with a warning and the
+     * session's exercises still carry the skill.
+     */
+    private fun findGameAlternative(
+        content: ContentPack,
+        game: GameScenario,
+        skillId: String,
+        env: Environment,
+    ): GameScenario? =
+        content.games.firstOrNull { it.id != game.id && it.skillId == skillId && it.playableIn(env.id) }
 
     /** Home-friendly alternative exercise for the same skill; never reused inside one plan. */
     private fun findAlternative(

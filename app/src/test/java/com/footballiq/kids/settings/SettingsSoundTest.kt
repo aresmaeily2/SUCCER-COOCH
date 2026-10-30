@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.footballiq.kids.core.sound.SoundManager
 import com.footballiq.kids.data.repo.AppSettings
+import com.footballiq.kids.data.repo.PinCheck
 import com.footballiq.kids.data.repo.SettingsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -75,14 +76,16 @@ class SettingsSoundTest {
     }
 
     @Test
-    fun `parent pin is hashed and verified`() = runBlocking {
+    fun `parent pin is salted-hashed and verified`() = runBlocking {
         val repo = SettingsRepository(context)
         repo.setParentPin("1357")
         val settings = repo.settings.first()
+        // never stored in plain text, and not the old unsalted sha256 either
         assertNotEquals("1357", settings.parentPinHash)
-        assertEquals(SettingsRepository.sha256("1357"), settings.parentPinHash)
-        assertTrue(repo.checkParentPin("1357", settings))
-        assertFalse(repo.checkParentPin("2468", settings))
+        assertNotEquals(SettingsRepository.sha256("1357"), settings.parentPinHash)
+        assertTrue("new format must be the versioned salted record", settings.parentPinHash!!.startsWith("v2:"))
+        assertEquals(PinCheck.Unlocked, repo.checkParentPin("1357", settings))
+        assertEquals(PinCheck.Wrong, repo.checkParentPin("2468", settings))
         repo.clearParentPin()
         assertTrue(repo.settings.first().parentPinHash == null)
     }

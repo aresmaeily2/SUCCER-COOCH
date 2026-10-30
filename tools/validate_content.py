@@ -123,6 +123,36 @@ def main():
         elif len(sv) < 25:
             err(f"game {g['id']}: soloVariant too short to be a real adaptation ({sv!r})")
 
+    # ---------- P0-6 (F-1): game environments ----------
+    # Every game must declare where it can actually run; unknown ids are hard
+    # errors. A planned FIELD-only game without a same-skill HOME game is an
+    # advisory warning: the PlanGenerator removes it with an explicit warning
+    # in HOME sessions and the exercises keep carrying the skill.
+    valid_env_ids = {"HOME", "FIELD"}
+    for g in games:
+        envs = g.get("environments")
+        if not envs:
+            err(f"game {g['id']}: no environments defined")
+            continue
+        bad = [e for e in envs if e not in valid_env_ids]
+        if bad:
+            err(f"game {g['id']}: unknown environment ids {bad}")
+    games_by_id = {g["id"]: g for g in games}
+    for w in plan:
+        for s in w["sessions"]:
+            gid = s.get("gameId")
+            if not gid or gid not in games_by_id:
+                continue
+            g = games_by_id[gid]
+            if "HOME" not in g.get("environments", []):
+                has_home_same_skill = any(
+                    o["id"] != gid and o["skillId"] == g["skillId"] and "HOME" in o.get("environments", [])
+                    for o in games
+                )
+                if not has_home_same_skill:
+                    warn(f"week {w['week']} session {s['type']}: game {gid} not playable in HOME "
+                         f"and no same-skill HOME game exists - it is removed with a warning in HOME sessions")
+
     # ---------- P0: environment coverage ----------
     by_id = {e["id"]: e for e in exercises}
     for e in exercises:

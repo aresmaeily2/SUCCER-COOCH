@@ -71,6 +71,24 @@ class TrainingRepository(
 
     suspend fun activeSession(): SessionEntity? = sessionDao.getActive()
 
+    /**
+     * P0-6 fix (finding F-3): explicit, user-initiated restart of an unfinished
+     * session. Clears the saved step results so the child replays the session
+     * from the beginning; the session row itself (and its plan) is kept. This
+     * is NEVER called automatically - normal resume lands on the first
+     * incomplete step (see domain/engine/SessionResume.kt).
+     */
+    suspend fun restartSession(sessionId: Long) {
+        val session = sessionDao.getById(sessionId) ?: return
+        sessionDao.update(
+            session.copy(
+                exerciseResultsJson = "[]",
+                gameApplied = false,
+                gameSuccessRate = null,
+            )
+        )
+    }
+
     fun observeActiveSession(): Flow<SessionEntity?> = sessionDao.observeActive()
 
     /** Autosave after every exercise step. */

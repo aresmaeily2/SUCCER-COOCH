@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -22,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +44,7 @@ import com.footballiq.kids.core.theme.faDigits
 import com.footballiq.kids.data.local.SessionEntity
 import com.footballiq.kids.data.repo.ExerciseResultItem
 import com.footballiq.kids.domain.engine.PlanGenerator
+import com.footballiq.kids.domain.engine.SessionResume
 import com.footballiq.kids.domain.engine.TodayPlan
 import com.footballiq.kids.domain.model.Confidence
 import com.footballiq.kids.domain.model.DataSource
@@ -73,6 +76,13 @@ data class SessionUiState(
     /** Audit fix (P0): shown when the child can train at HOME and on the FIELD. */
     val chooseContext: Boolean = false,
     val envOptions: List<Environment> = emptyList(),
+    /**
+     * P0-6 fix (F-3): the step a resumed session lands on - the first step
+     * without a saved result. Zero for a fresh session.
+     */
+    val startIndex: Int = 0,
+    /** Bumped when the user consciously restarts; the UI re-reads startIndex. */
+    val restartKey: Int = 0,
 )
 
 /**
@@ -118,7 +128,20 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
                                 difficulty = Difficulty.from(it.difficulty), helpNeeded = it.helpNeeded,
                             )
                         }.toMutableList()
-                    _state.value = SessionUiState(loading = false, plan = plan, resumedFrom = active)
+                    // P0-6 fix (F-3): resume on the first step without a saved
+                    // result instead of always restarting from the warm-up.
+                    val startIndex = SessionResume.firstIncompleteStepIndex(
+                        warmupId = PlanGenerator.WARMUP_ID,
+                        exerciseIds = exerciseIds,
+                        gameId = active.gameId,
+                        cooldownId = PlanGenerator.COOLDOWN_ID,
+                        savedExerciseIds = results.map { it.exerciseId }.toSet(),
+                        gameApplied = active.gameApplied,
+                    )
+                    _state.value = SessionUiState(
+                        loading = false, plan = plan, resumedFrom = active,
+                        startIndex = startIndex,
+                    )
                 } else if (profile != null) {
                     val options = profile.environments.sortedBy { it.ordinal }
                     if (options.size > 1) {
@@ -215,6 +238,25 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun addDuration(min: Int) { durationMin += min }
+
+    /**
+     * P0-6 fix (F-3): conscious restart requested by the user. Clears the
+     * saved step results; the child then replays the session from the warm-up.
+     */
+    fun restartFromBeginning() {
+        viewModelScope.launch {
+            try {
+                container.trainingRepository.restartSession(sessionId)
+                results = mutableListOf()
+                _state.value = _state.value.copy(
+                    startIndex = 0,
+                    restartKey = _state.value.restartKey + 1,
+                )
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = "خطا در شروع دوباره: ${e.message}")
+            }
+        }
+    }
 }
 
 @Composable
@@ -227,7 +269,11 @@ fun SessionScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
 
-    var stepIndex by remember { mutableIntStateOf(0) }
+    // P0-6 fix (F-3): a resumed session lands on its first incomplete step,
+    // not on the warm-up. The key re-reads startIndex after a conscious
+    // restart; ordinary step navigation is unaffected.
+    var stepIndex by remember(state.restartKey) { mutableIntStateOf(state.startIndex) }
+    var showRestartDialog by remember { mutableStateOf(false) }
 
     when {
         state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -253,6 +299,22 @@ fun SessionScreen(
                     "هفته ${faDigits(plan.week)} • مرحله ${faDigits(stepIndex + 1)} از ${faDigits(steps.size)}",
                     style = MaterialTheme.typography.bodySmall, color = InkSoft,
                 )
+                if (state.resumedFrom != null) {
+                    // P0-6 fix (F-3): say honestly that this is a resumed session,
+                    // and make starting over an explicit, confirmed choice.
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "جلسه ناتمام قبلی از مرحله ${faDigits(stepIndex + 1)} ادامه پیدا می‌کند.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedButton(
+                            onClick = { showRestartDialog = true },
+                            shape = RoundedCornerShape(12.dp),
+                        ) { Text("شروع دوباره") }
+                    }
+                }
                 Spacer(Modifier.height(6.dp))
                 LinearProgressIndicator(
                     progress = { (stepIndex + 1f) / steps.size },
@@ -303,6 +365,23 @@ fun SessionScreen(
                     )
                 }
                 Spacer(Modifier.height(20.dp))
+            }
+
+            if (showRestartDialog) {
+                AlertDialog(
+                    onDismissRequest = { showRestartDialog = false },
+                    title = { Text("شروع دوباره جلسه؟") },
+                    text = { Text("نتیجه‌های ثبت‌شده این جلسه پاک می‌شود و از گرم‌کردن از ابتدا شروع می‌کنی. مطمئنی؟") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showRestartDialog = false
+                            viewModel.restartFromBeginning()
+                        }) { Text("بله، از ابتدا") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showRestartDialog = false }) { Text("نه، ادامه می‌دهم") }
+                    },
+                )
             }
         }
     }
