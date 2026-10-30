@@ -36,3 +36,12 @@ fix #4: build.gradle.kts now honors an explicit -PunsignedRelease request with t
        -> BUILD SUCCESSFUL, app-release-unsigned.apk produced, apksigner:
           'DOES NOT VERIFY - Missing META-INF/MANIFEST.MF' (correctly unsigned).
      testDebugUnitTest re-run after the build-script change: 116/116 green.
+
+run #15 id=41121362796 sha=22dcbe9 (gradle honors -PunsignedRelease) ->
+     *** SUCCESS - FIRST FULLY GREEN CI RUN IN REPOSITORY HISTORY ***
+     Every step green: toolchain verify, exact packages, content VALID,
+     assembleDebug, testDebugUnitTest (116 tests), lintDebug, release build
+     (unsigned fallback + loud ::error:: for the owner), 4 artifacts uploaded
+     (debug apk, UNSIGNED release apk, unit-test-results, lint report).
+     Duration ~9 min. URL: https://github.com/aresmaeily2/SUCCER-COOCH/actions/runs/41121362796
+     SIGNED_RELEASE=false by design until the owner re-registers valid secrets.
