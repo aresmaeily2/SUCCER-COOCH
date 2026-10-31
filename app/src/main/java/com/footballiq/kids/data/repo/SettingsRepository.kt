@@ -164,6 +164,18 @@ class SettingsRepository(
      * window (defeats the user changing the device date/time). Records from
      * older builds carry no boot timestamp (0) and fall back to the wall
      * clock only, exactly as before - migration-safe and repeatable.
+     *
+     * P0-10 explicit restart behaviour: [bootNow] comes from
+     * SystemClock.elapsedRealtime(), which RESETS at every real reboot, and
+     * this code never assumes it keeps its old value. A witness recorded
+     * before a reboot therefore compares the NEW uptime against the uptime
+     * recorded at the moment of the third failure, so after a reboot the
+     * lockout can last LONGER than 30 seconds - until the device has been up
+     * again for (uptime at failure + 30s) AND the wall window has passed.
+     * This over-locking is an intentional fail-closed trade-off: it keeps
+     * the "reboot + move the clock forward" chain (change the clock AFTER a
+     * restart) from bypassing the gate, at the cost of a longer wait for the
+     * legitimate parent. Tested in SettingsPinSecurityTest (P0-10 section).
      */
     fun lockoutRemainingMs(
         s: AppSettings,

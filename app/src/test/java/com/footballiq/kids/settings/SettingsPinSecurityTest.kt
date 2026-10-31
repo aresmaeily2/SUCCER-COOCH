@@ -186,4 +186,81 @@ class SettingsPinSecurityTest {
         r.directOverwritePinHashForTest("deadbeef")
         assertNotEquals(PinCheck.Unlocked, r.checkParentPin("1357", r.settings.first()))
     }
+
+    // ---------- P0-10: the full dual-clock matrix, stated explicitly ----------
+
+    @Test
+    fun `moving the device clock backward during the lockout keeps the lock (P0-10)`() = runBlocking {
+        val r = repo()
+        r.setParentPin("1357")
+        val t0 = 2_000_000L
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0001", r.settings.first(), now = t0, bootNow = t0))
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0002", r.settings.first(), now = t0 + 1000, bootNow = t0 + 1000))
+        assertTrue(r.checkParentPin("0003", r.settings.first(), now = t0 + 2000, bootNow = t0 + 2000) is PinCheck.Locked)
+
+        // attacker moves the WALL clock one hour BACK: the elapsed wall time
+        // becomes negative, so the wall window restarts in full - the lock
+        // must hold (and even grow), while the boot witness keeps counting.
+        val tampered = r.settings.first()
+        assertEquals(
+            "clock moved backward must extend, not shorten, the wall window",
+            3_632_000L, // 30s - ((t0-1h) - (t0+2s)) = 30s + 3598s + 30s - 30s = 3632s
+            r.lockoutRemainingMs(tampered, now = t0 - 3_600_000, bootNow = t0 + 3_000),
+        )
+        assertTrue(
+            "the correct pin must still be refused while the clock is moved backward",
+            r.checkParentPin("1357", tampered, now = t0 - 3_600_000, bootNow = t0 + 3_000) is PinCheck.Locked,
+        )
+    }
+
+    @Test
+    fun `reboot followed by moving the clock forward still holds the lock (P0-10)`() = runBlocking {
+        val r = repo()
+        r.setParentPin("1357")
+        val t0 = 2_000_000L
+        val uptimeAtFailure = 5_000_000L // the device had been up for 5000s
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0001", r.settings.first(), now = t0, bootNow = uptimeAtFailure))
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0002", r.settings.first(), now = t0 + 1000, bootNow = uptimeAtFailure + 1000))
+        assertTrue(r.checkParentPin("0003", r.settings.first(), now = t0 + 2000, bootNow = uptimeAtFailure + 2000) is PinCheck.Locked)
+
+        // attacker reboots (elapsedRealtime resets near zero, it is NEVER
+        // assumed to survive) AND then moves the wall clock one hour ahead.
+        // The wall witness is satisfied, but the stale boot witness compares
+        // the NEW uptime against the OLD uptime, so the gate stays locked.
+        val after = r.settings.first()
+        assertEquals(
+            "reboot + clock-forward must keep the lock (wall passed, boot stale)",
+            5_031_600L, // 30s - (400 - 5_002_000) = 30s + 5_002_000 - 400
+            r.lockoutRemainingMs(after, now = t0 + 3_600_000, bootNow = 400L),
+        )
+        assertTrue(
+            "the correct pin must still be refused after reboot + clock tampering",
+            r.checkParentPin("1357", after, now = t0 + 3_600_000, bootNow = 400L) is PinCheck.Locked,
+        )
+    }
+
+    @Test
+    fun `lockout after a real reboot expires when new uptime reaches the recorded witness (explicit restart behaviour, P0-10)`() {
+        val r = repo()
+        // third failure recorded with the device already up for 10 minutes
+        val s = AppSettings(
+            failedPinAttempts = 3,
+            lastFailedPinAt = 2_000_000L,
+            lastFailedPinAtBoot = 600_000L,
+        )
+        // after the reboot the wall window is already over, but the boot
+        // witness still holds: remaining = 30s - (newUptime - 600s)
+        assertEquals(
+            "1 minute into the new boot the gate must still be locked",
+            570_000L, r.lockoutRemainingMs(s, now = 2_000_000L + 60_000, bootNow = 60_000L),
+        )
+        assertEquals(
+            "just before new uptime reaches (witness + 30s) the lock holds",
+            1_000L, r.lockoutRemainingMs(s, now = 2_000_000L + 60_000, bootNow = 629_000L),
+        )
+        assertEquals(
+            "the lock expires exactly when BOTH witnesses agree (documented behaviour)",
+            0L, r.lockoutRemainingMs(s, now = 2_000_000L + 60_000, bootNow = 630_000L),
+        )
+    }
 }
