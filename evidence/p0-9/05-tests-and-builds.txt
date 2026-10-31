@@ -53,3 +53,11 @@ SettingsPinSecurityTest: 10/10 (repository incl. 4 new P0-9 clock tests)
 
 ############ 7) ANDROIDTEST (instrumented) ############
 AppSmokeTest requires a running device/emulator — NOT RUN in this sandbox (no device). NOT TESTED, recorded as such in the final report.
+
+############ 8) FINAL REBASE VERIFICATION (after rebasing onto owner CI fixes 8014734) ############
+The owner pushed 5 CI commits while this mission ran (df7793e..8014734). Local P0-9 commits were rebased on top (627303a, e1a4c16). Everything re-ran on the final tree:
+$ ./gradlew :app:testDebugUnitTest :app:lintDebug -> exit 0 (BUILD SUCCESSFUL in 1m 33s)
+XML totals: 120 tests, 0 failures, 0 errors, 0 skipped | lint: 0 errors, 58 warnings
+$ ./gradlew :app:assembleDebug :app:assembleRelease --no-daemon -P releaseKeystore=... -> exit 0 (BUILD SUCCESSFUL in 19s)
+release APK rebuilt: SHA-256 eaaeebca6c6a028110f98f6fb2b5b0d0dd07fca71e7b014c3340d4fb6c426675 (changed from e9b6c7e9... because the owner's build.gradle.kts change is now part of the build)
+debug APK byte-identical: c49c41dae143eb1988e6db00aea48a47bf48ad5470fd7170a0154f916858f140
