@@ -1,0 +1,23 @@
+=== APK metadata (aapt) ===
+package: name='com.footballiq.kids' versionCode='2' versionName='1.0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'35'
+
+=== SHA-256 of final APKs ===
+d7dc20c5a4198ec5398b1443082c78ff97a9d2950639171bcc18487d84d7eff1  app/build/outputs/apk/debug/app-debug.apk
+e8d8cb2b56a8aaaef9b1c123040aff9b97af2f24809469870e465680e2549749  app/build/outputs/apk/release/app-release.apk
+
+=== Release APK signature verification ===
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Signer #1 certificate DN: CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR
+Signer #1 certificate SHA-256 digest: b32fff3113ebd585703600a6de51ebc46bf493c7b955ee117c95a459fe30a7f1
+
+=== Keystore certificate fingerprint (comparison source) ===
+Alias name: football-iq-release
+Valid from: Fri Oct 30 15:09:08 UTC 2026 until: Tue Mar 17 15:09:08 UTC 2054
+	 SHA256: B3:2F:FF:31:13:EB:D5:85:70:36:00:A6:DE:51:EB:C4:6B:F4:93:C7:B9:55:EE:11:7C:95:A4:59:FE:30:A7:F1

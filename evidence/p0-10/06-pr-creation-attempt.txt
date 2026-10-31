@@ -1,0 +1,5 @@
+POST /pulls -> 201
+PR number: 1
+PR url: https://github.com/aresmaeily2/SUCCER-COOCH/pull/1
+head: d53148d31913 base: 6d8c3b8727b6 state: open draft: False
+VERDICT: PR CREATED
