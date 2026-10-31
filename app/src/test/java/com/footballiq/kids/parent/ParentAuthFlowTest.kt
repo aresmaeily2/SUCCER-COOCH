@@ -1,6 +1,7 @@
 package com.footballiq.kids.parent
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import com.footballiq.kids.AppContainer
 import com.footballiq.kids.data.repo.PinCheck
@@ -202,8 +203,9 @@ class ParentAuthFlowTest {
     fun `lockout expires after the window and a successful verification resets the counter`() {
         runBlocking {
             repo().setParentPin("1357") // a credential must exist, otherwise the VM offers setup instead of entry
-            val t0 = System.currentTimeMillis() - 31_000 // lockout window (30s) fully passed
-            repeat(3) { repo().registerPinFailure(now = t0) }
+            val t0 = System.currentTimeMillis() - 31_000 // wall window (30s) fully passed
+            val b0 = SystemClock.elapsedRealtime() - 31_000 // boot window fully passed as well (P0-9)
+            repeat(3) { repo().registerPinFailure(now = t0, bootNow = b0) }
             assertEquals(3, settings().failedPinAttempts)
         }
         val vm = ParentViewModel(container)
@@ -217,6 +219,31 @@ class ParentAuthFlowTest {
         assertEquals("after expiry the correct pin unlocks", ParentGate.UNLOCKED, vm.state.value.gate)
         assertEquals(0, runBlocking { settings().failedPinAttempts })
         assertEquals(0L, runBlocking { repo().lockoutRemainingMs(settings()) })
+    }
+
+    @Test
+    fun `wall-clock tampering cannot bypass the real-path lockout - boot clock holds the gate (P0-9)`() {
+        runBlocking {
+            repo().setParentPin("1357")
+            // failures dated "one hour ago" on the WALL clock - as if the user
+            // had moved the device clock ahead. The boot witness is registered
+            // NOW with the real monotonic clock, so the lock must still hold.
+            repeat(3) { repo().registerPinFailure(now = System.currentTimeMillis() - 3_600_000) }
+        }
+        val vm = ParentViewModel(container)
+        vm.load()
+        vm.submitMathAnswer(vm.state.value.mathA * vm.state.value.mathB)
+        awaitGate(vm, ParentGate.PIN_ENTRY)
+        awaitUntil { vm.state.value.lockRemainingSec > 0 } // real path must still show the lock countdown
+
+        vm.submitPin("1357") // correct pin - must be refused by the lock
+        awaitUntil { vm.state.value.gate == ParentGate.PIN_ENTRY } // no transition happens
+        assertEquals("tampered wall clock must not unlock the real path", ParentGate.PIN_ENTRY, vm.state.value.gate)
+        assertEquals(
+            "locked attempts must never reach the verification",
+            3, runBlocking { settings().failedPinAttempts },
+        )
+        assertNull("no report may load while the lock holds", vm.state.value.report)
     }
 
     // ---------- 4) re-lock on exit / force kill ----------

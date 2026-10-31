@@ -1,6 +1,7 @@
 package com.footballiq.kids.data.repo
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -29,7 +30,15 @@ data class AppSettings(
     val parentPinHash: String? = null,
     /** P0-6 (F-5): failed PIN verification attempts, for the retry timeout. */
     val failedPinAttempts: Int = 0,
+    /** Wall-clock timestamp of the last failure (survives reboot). */
     val lastFailedPinAt: Long = 0L,
+    /**
+     * P0-9: SystemClock.elapsedRealtime() timestamp of the last failure.
+     * The wall clock can be changed by the user (device settings), so the
+     * lockout ALSO needs a monotonic witness; 0 means "not recorded"
+     * (records written by older builds keep wall-clock-only behaviour).
+     */
+    val lastFailedPinAtBoot: Long = 0L,
 )
 
 /** Result of a parent PIN verification (P0-6, F-5). */
@@ -57,11 +66,20 @@ sealed interface PinCheck {
  * Wrong attempts are rate-limited: after 3 failures the check answers
  * LOCKED for 30 seconds (each further failure restarts the window).
  *
- * Note: the parent area is opened with a simple math gate (child lock, PRD 9);
- * the PIN API below is the stronger credential path used by tests and ready
- * for future wiring. No plain-text PIN is ever stored or logged.
+ * Since P0-8 the PIN is enforced in the real production path
+ * (ParentViewModel → ParentScreen). No plain-text PIN is ever stored or logged.
+ *
+ * P0-9 hardening: the 30s lockout needs BOTH clock witnesses to expire -
+ * the wall clock (survives a reboot) and the monotonic boot clock
+ * (survives the user changing the device date/time). Either one still
+ * holding the window keeps the gate locked, so neither a reboot nor a
+ * device-clock change alone can bypass the timeout.
  */
-class SettingsRepository(private val context: Context) {
+class SettingsRepository(
+    private val context: Context,
+    /** Injectable for tests; production default is the monotonic boot clock. */
+    private val bootClockMs: () -> Long = { SystemClock.elapsedRealtime() },
+) {
 
     private object Keys {
         val SOUND = booleanPreferencesKey("sound_on")
@@ -69,6 +87,7 @@ class SettingsRepository(private val context: Context) {
         val PIN_HASH = stringPreferencesKey("parent_pin_hash")
         val PIN_FAILURES = intPreferencesKey("parent_pin_failures")
         val PIN_LAST_FAILURE = longPreferencesKey("parent_pin_last_failure")
+        val PIN_LAST_FAILURE_BOOT = longPreferencesKey("parent_pin_last_failure_boot")
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data.map { p ->
@@ -78,6 +97,7 @@ class SettingsRepository(private val context: Context) {
             parentPinHash = p[Keys.PIN_HASH],
             failedPinAttempts = p[Keys.PIN_FAILURES] ?: 0,
             lastFailedPinAt = p[Keys.PIN_LAST_FAILURE] ?: 0L,
+            lastFailedPinAtBoot = p[Keys.PIN_LAST_FAILURE_BOOT] ?: 0L,
         )
     }
 
@@ -103,14 +123,16 @@ class SettingsRepository(private val context: Context) {
 
     /**
      * Verifies the PIN with rate limiting and transparent legacy migration.
-     * [now] is injectable so the timeout is testable.
+     * [now] and [bootNow] are injectable so the timeout is testable on both
+     * clock domains (wall clock and monotonic boot clock).
      */
     suspend fun checkParentPin(
         pin: String,
         current: AppSettings,
         now: Long = System.currentTimeMillis(),
+        bootNow: Long = bootClockMs(),
     ): PinCheck {
-        val remaining = lockoutRemainingMs(current, now)
+        val remaining = lockoutRemainingMs(current, now, bootNow)
         if (remaining > 0) return PinCheck.Locked(remaining)
 
         val stored = current.parentPinHash
@@ -126,7 +148,7 @@ class SettingsRepository(private val context: Context) {
             }
             stored == null -> return PinCheck.Unlocked // no PIN configured (existing behaviour)
             else -> {
-                registerPinFailure(now)
+                registerPinFailure(now, bootNow)
                 val failures = current.failedPinAttempts + 1
                 return if (failures >= MAX_PIN_FAILURES) PinCheck.Locked(PIN_LOCKOUT_MS)
                 else PinCheck.Wrong
@@ -134,17 +156,36 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    /** Remaining lockout in ms, 0 when verification is allowed. */
-    fun lockoutRemainingMs(s: AppSettings, now: Long = System.currentTimeMillis()): Long {
+    /**
+     * Remaining lockout in ms, 0 when verification is allowed.
+     *
+     * P0-9: the window expires only when BOTH witnesses have passed - the
+     * wall-clock window (defeats a reboot) and the monotonic boot-clock
+     * window (defeats the user changing the device date/time). Records from
+     * older builds carry no boot timestamp (0) and fall back to the wall
+     * clock only, exactly as before - migration-safe and repeatable.
+     */
+    fun lockoutRemainingMs(
+        s: AppSettings,
+        now: Long = System.currentTimeMillis(),
+        bootNow: Long = bootClockMs(),
+    ): Long {
         if (s.failedPinAttempts < MAX_PIN_FAILURES) return 0
-        val elapsed = now - s.lastFailedPinAt
-        return (PIN_LOCKOUT_MS - elapsed).coerceAtLeast(0)
+        val wallRemaining = PIN_LOCKOUT_MS - (now - s.lastFailedPinAt)
+        val bootRemaining =
+            if (s.lastFailedPinAtBoot > 0L) PIN_LOCKOUT_MS - (bootNow - s.lastFailedPinAtBoot)
+            else Long.MIN_VALUE // no boot witness recorded: wall clock only
+        return maxOf(wallRemaining, bootRemaining).coerceAtLeast(0)
     }
 
-    suspend fun registerPinFailure(now: Long = System.currentTimeMillis()) {
+    suspend fun registerPinFailure(
+        now: Long = System.currentTimeMillis(),
+        bootNow: Long = bootClockMs(),
+    ) {
         context.settingsStore.edit {
             it[Keys.PIN_FAILURES] = (it[Keys.PIN_FAILURES] ?: 0) + 1
             it[Keys.PIN_LAST_FAILURE] = now
+            it[Keys.PIN_LAST_FAILURE_BOOT] = bootNow
         }
     }
 
@@ -152,6 +193,7 @@ class SettingsRepository(private val context: Context) {
         context.settingsStore.edit {
             it.remove(Keys.PIN_FAILURES)
             it.remove(Keys.PIN_LAST_FAILURE)
+            it.remove(Keys.PIN_LAST_FAILURE_BOOT)
         }
     }
 

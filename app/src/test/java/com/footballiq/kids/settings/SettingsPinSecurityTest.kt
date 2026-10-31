@@ -100,16 +100,74 @@ class SettingsPinSecurityTest {
         val r = repo()
         r.setParentPin("1357")
         val t0 = 1_000_000L
-        assertEquals(PinCheck.Wrong, r.checkParentPin("0001", r.settings.first(), now = t0))
-        assertEquals(PinCheck.Wrong, r.checkParentPin("0002", r.settings.first(), now = t0 + 1000))
-        assertTrue(r.checkParentPin("0003", r.settings.first(), now = t0 + 2000) is PinCheck.Locked)
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0001", r.settings.first(), now = t0, bootNow = t0))
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0002", r.settings.first(), now = t0 + 1000, bootNow = t0 + 1000))
+        assertTrue(r.checkParentPin("0003", r.settings.first(), now = t0 + 2000, bootNow = t0 + 2000) is PinCheck.Locked)
 
-        // 30.1s after the LAST failure (lock started at t0+2000) the window has passed
+        // 30.1s after the LAST failure (lock started at t0+2000) BOTH clock
+        // witnesses agree the window has passed
         val settings31s = r.settings.first()
-        val result = r.checkParentPin("1357", settings31s, now = t0 + 32_100)
+        val result = r.checkParentPin("1357", settings31s, now = t0 + 32_100, bootNow = t0 + 32_100)
         assertEquals("lockout must expire", PinCheck.Unlocked, result)
         assertEquals("counter must reset on success", 0, r.settings.first().failedPinAttempts)
         assertEquals(0L, r.lockoutRemainingMs(r.settings.first()))
+    }
+
+    // ---------- P0-9: the lockout must resist device-clock tampering ----------
+
+    @Test
+    fun `changing the device clock forward during the lockout does not unlock`() = runBlocking {
+        val r = repo()
+        r.setParentPin("1357")
+        val t0 = 2_000_000L // wall and boot witnesses are registered together
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0001", r.settings.first(), now = t0, bootNow = t0))
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0002", r.settings.first(), now = t0 + 1000, bootNow = t0 + 1000))
+        assertTrue(r.checkParentPin("0003", r.settings.first(), now = t0 + 2000, bootNow = t0 + 2000) is PinCheck.Locked)
+
+        // attacker moves the WALL clock one hour ahead: the wall window has
+        // passed, but the monotonic boot clock still holds the lock
+        val tampered = r.settings.first()
+        val remaining = r.lockoutRemainingMs(tampered, now = t0 + 3_600_000, bootNow = t0 + 3_000)
+        assertTrue("wall-clock tampering must not bypass the lockout", remaining > 0)
+        assertTrue(
+            "the correct pin must still be refused",
+            r.checkParentPin("1357", tampered, now = t0 + 3_600_000, bootNow = t0 + 3_000) is PinCheck.Locked,
+        )
+    }
+
+    @Test
+    fun `rebooting the device during the lockout does not unlock`() = runBlocking {
+        val r = repo()
+        r.setParentPin("1357")
+        val t0 = 3_000_000L
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0001", r.settings.first(), now = t0, bootNow = t0))
+        assertEquals(PinCheck.Wrong, r.checkParentPin("0002", r.settings.first(), now = t0 + 1000, bootNow = t0 + 1000))
+        assertTrue(r.checkParentPin("0003", r.settings.first(), now = t0 + 2000, bootNow = t0 + 2000) is PinCheck.Locked)
+
+        // a reboot restarts the monotonic boot clock near zero while the wall
+        // clock keeps running: the wall witness must still hold the lock
+        val afterReboot = r.settings.first()
+        val remaining = r.lockoutRemainingMs(afterReboot, now = t0 + 3_000, bootNow = 500L)
+        assertTrue("a reboot must not bypass the lockout", remaining > 0)
+        assertTrue(
+            "the correct pin must still be refused after a reboot",
+            r.checkParentPin("1357", afterReboot, now = t0 + 3_000, bootNow = 500L) is PinCheck.Locked,
+        )
+    }
+
+    @Test
+    fun `failure record without a boot witness keeps wall-clock-only behaviour (older builds)`() {
+        val r = repo()
+        // a record written by an older build: failures + wall timestamp, no boot witness
+        val legacy = AppSettings(failedPinAttempts = 3, lastFailedPinAt = 1_000_000L, lastFailedPinAtBoot = 0L)
+        assertEquals(
+            "wall window still holding -> locked",
+            20_000L, r.lockoutRemainingMs(legacy, now = 1_010_000L, bootNow = 999_999_999L),
+        )
+        assertEquals(
+            "wall window passed -> unlock, regardless of any boot clock value",
+            0L, r.lockoutRemainingMs(legacy, now = 1_031_000L, bootNow = 0L),
+        )
     }
 
     @Test
