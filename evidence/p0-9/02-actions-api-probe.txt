@@ -1,0 +1,14 @@
+=== AUTH /user -> 200
+login: aresmaeily2
+X-OAuth-Scopes: (absent - fine-grained PAT)
+
+=== ACTIONS RUNS for head_sha=a74f7e7a8df2 -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository","status":"403"}
+VERDICT: NOT VERIFIED (Actions API inaccessible)
+total_count (all repo): None | runs for this SHA: 0
+
+=== CHECK-RUNS on a74f7e7a8df2 -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference","status":"403"}
+
+=== COMMIT STATUS on a74f7e7a8df2 -> 403
+HTTPError body: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/commits/statuses#get-the-combined-status-for-a-specific-reference","status":"403"}
