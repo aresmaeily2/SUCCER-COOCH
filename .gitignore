@@ -9,6 +9,8 @@ build/
 .cxx
 local.properties
 signing.properties
+*.keystore
+*.jks
 *.apk
 *.aab
 .kotlin/
