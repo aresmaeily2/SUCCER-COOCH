@@ -1,0 +1,32 @@
+=== APK signing verification (P0-9, 2026-10-31T05:59:59Z) ===
+
+[debug]
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: e2488d92d02d0a5d313cb6f55c0c15568f6bd309163c08e1fe1246c8e026e720
+Signer #1 certificate SHA-1 digest: c91289d5dfd83e640faa9efc76300666ca86fedf
+Signer #1 certificate MD5 digest: f79705429556bcac5b04ae84704a2f5f
+
+[release]
+Signer #1 certificate DN: CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR
+Signer #1 certificate SHA-256 digest: b32fff3113ebd585703600a6de51ebc46bf493c7b955ee117c95a459fe30a7f1
+Signer #1 certificate SHA-1 digest: 0e198ab7aef4a354c52e12cd4e42dd3ab0d5faa1
+Signer #1 certificate MD5 digest: ecb15bcf29c3d0e233cfaf485c901bc8
+
+[release verify --verbose -Werr]
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+
+[SHA-256]
+c49c41dae143eb1988e6db00aea48a47bf48ad5470fd7170a0154f916858f140  app/build/outputs/apk/debug/app-debug.apk
+e9b6c7e994cad97f3b2ab64e601f86a2245dbe3b160a480a1ea2efae14b0424d  app/build/outputs/apk/release/app-release.apk
+
+[expected release cert from keystore]
+Alias name: football-iq-release
+Valid from: Fri Oct 30 15:09:08 UTC 2026 until: Tue Mar 17 15:09:08 UTC 2054
+	 SHA256: B3:2F:FF:31:13:EB:D5:85:70:36:00:A6:DE:51:EB:C4:6B:F4:93:C7:B9:55:EE:11:7C:95:A4:59:FE:30:A7:F1

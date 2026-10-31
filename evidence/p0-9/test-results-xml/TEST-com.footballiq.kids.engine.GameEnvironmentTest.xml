@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.engine.GameEnvironmentTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-31T05:50:13" hostname="c-6ae5734d-14127d0f-7a47d96915dc" time="0.011">
+  <properties/>
+  <testcase name="real content pack - every game has non-empty valid environments" classname="com.footballiq.kids.engine.GameEnvironmentTest" time="0.003"/>
+  <testcase name="home context - without a same-skill alternative the game is dropped with a warning" classname="com.footballiq.kids.engine.GameEnvironmentTest" time="0.001"/>
+  <testcase name="field context - a home-only game would be replaced or dropped the same way" classname="com.footballiq.kids.engine.GameEnvironmentTest" time="0.0"/>
+  <testcase name="old content without environments field defaults to both and is never dropped" classname="com.footballiq.kids.engine.GameEnvironmentTest" time="0.0"/>
+  <testcase name="home context - same-skill home game replaces the field-only game" classname="com.footballiq.kids.engine.GameEnvironmentTest" time="0.001"/>
+  <testcase name="both-context game is never touched by the environment filter" classname="com.footballiq.kids.engine.GameEnvironmentTest" time="0.0"/>
+  <testcase name="real content pack - field-only planned games never reach a HOME plan" classname="com.footballiq.kids.engine.GameEnvironmentTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

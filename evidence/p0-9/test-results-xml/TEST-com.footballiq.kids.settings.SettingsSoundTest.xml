@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.settings.SettingsSoundTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-31T05:50:26" hostname="c-6ae5734d-14127d0f-7a47d96915dc" time="0.67">
+  <properties/>
+  <testcase name="sound manager gates playback on the persisted setting" classname="com.footballiq.kids.settings.SettingsSoundTest" time="0.04"/>
+  <testcase name="sound off persists and survives a reload" classname="com.footballiq.kids.settings.SettingsSoundTest" time="0.025"/>
+  <testcase name="settings model has no cosmetic music or notification toggles" classname="com.footballiq.kids.settings.SettingsSoundTest" time="0.033"/>
+  <testcase name="parent pin is salted-hashed and verified" classname="com.footballiq.kids.settings.SettingsSoundTest" time="0.412"/>
+  <testcase name="wipeAll clears stored settings" classname="com.footballiq.kids.settings.SettingsSoundTest" time="0.16"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

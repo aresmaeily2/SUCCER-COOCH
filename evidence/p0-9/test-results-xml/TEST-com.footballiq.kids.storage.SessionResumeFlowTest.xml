@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.storage.SessionResumeFlowTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-31T05:50:28" hostname="c-6ae5734d-14127d0f-7a47d96915dc" time="0.206">
+  <properties/>
+  <testcase name="resume then complete keeps every result and closes the session" classname="com.footballiq.kids.storage.SessionResumeFlowTest" time="0.106"/>
+  <testcase name="conscious restart clears step results and lands back on step 0" classname="com.footballiq.kids.storage.SessionResumeFlowTest" time="0.037"/>
+  <testcase name="abrupt exit keeps saved results and reopening lands on the first missing step" classname="com.footballiq.kids.storage.SessionResumeFlowTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

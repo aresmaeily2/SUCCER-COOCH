@@ -1,0 +1,30 @@
+=== P0-9 initial git state ===
+2026-10-31T04:52:42Z
+
+[local branch]
+audit-fixes
+[HEAD]
+df7793e4f5fa0558a369fcb9d900adf1a94f77c8
+[main]
+6d8c3b8727b661c4adf31ea2185513066d26917a
+[tag v1.0.0]
+6d8c3b8727b661c4adf31ea2185513066d26917a
+[origin/audit-fixes]
+df7793e4f5fa0558a369fcb9d900adf1a94f77c8
+[origin/main]
+6d8c3b8727b661c4adf31ea2185513066d26917a
+
+[status --porcelain] (must be empty)
+?? evidence/p0-9/
+[worktree clean: OK]
+
+[commits since P0-7 final 22bf3a8]
+df7793e docs(p0-8): Actions probe on final pushed SHAs recorded - 403 on both, NOT VERIFIED pending owner Actions:read
+6c184db docs(p0-8): final readiness report - real parent auth (116 tests, both APKs signed & verified), Actions still NOT VERIFIED (403)
+a56e006 feat(p0-8)!: real parent authentication - PIN wired into the production path
+
+[branch ahead/behind vs main]
+0	21
+
+[unpushed commits vs origin/audit-fixes] (must be 0)
+0

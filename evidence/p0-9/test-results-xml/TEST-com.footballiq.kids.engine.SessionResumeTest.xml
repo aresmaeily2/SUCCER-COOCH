@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.engine.SessionResumeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-31T05:50:13" hostname="c-6ae5734d-14127d0f-7a47d96915dc" time="0.006">
+  <properties/>
+  <testcase name="game played lands on the cool-down" classname="com.footballiq.kids.engine.SessionResumeTest" time="0.001"/>
+  <testcase name="warm-up saved lands on the first exercise" classname="com.footballiq.kids.engine.SessionResumeTest" time="0.0"/>
+  <testcase name="plan without a game skips its slot" classname="com.footballiq.kids.engine.SessionResumeTest" time="0.001"/>
+  <testcase name="all exercises saved with game not played land on the game step" classname="com.footballiq.kids.engine.SessionResumeTest" time="0.0"/>
+  <testcase name="nothing saved lands on step 0 - the warm-up" classname="com.footballiq.kids.engine.SessionResumeTest" time="0.001"/>
+  <testcase name="partially saved exercises land on the first missing one" classname="com.footballiq.kids.engine.SessionResumeTest" time="0.0"/>
+  <testcase name="extra unknown saved ids do not shift the position" classname="com.footballiq.kids.engine.SessionResumeTest" time="0.001"/>
+  <testcase name="everything but fatigue lands on the final step" classname="com.footballiq.kids.engine.SessionResumeTest" time="0.0"/>
+  <testcase name="null warm-up or cool-down never crash the computation" classname="com.footballiq.kids.engine.SessionResumeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

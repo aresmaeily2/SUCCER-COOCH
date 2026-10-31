@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.engine.AssessmentSemanticsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-31T05:50:13" hostname="c-6ae5734d-14127d0f-7a47d96915dc" time="0.005">
+  <properties/>
+  <testcase name="achievements never fire from an unassessed score" classname="com.footballiq.kids.engine.AssessmentSemanticsTest" time="0.001"/>
+  <testcase name="intermediate and top scores keep their meaning" classname="com.footballiq.kids.engine.AssessmentSemanticsTest" time="0.001"/>
+  <testcase name="assessed score zero counts as needing practice but is never reported as learned" classname="com.footballiq.kids.engine.AssessmentSemanticsTest" time="0.001"/>
+  <testcase name="default progress is unassessed even though its numeric score is 0" classname="com.footballiq.kids.engine.AssessmentSemanticsTest" time="0.001"/>
+  <testcase name="score 0 maps to NOT_YET and never to a not-assessed state" classname="com.footballiq.kids.engine.AssessmentSemanticsTest" time="0.0"/>
+  <testcase name="assessed with score zero keeps a distinct visible label" classname="com.footballiq.kids.engine.AssessmentSemanticsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

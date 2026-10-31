@@ -1,0 +1,55 @@
+=== P0-9 raw test/lint/build evidence — 2026-10-31T06:03:23Z ===
+Environment note: this sandbox had to reinstall JDK 21 (Temurin) + Android SDK 35; builds run with JAVA_HOME=/home/z/jdk-21. Release build uses --no-daemon due to 4GB RAM limit.
+
+############ 1) FULL UNIT TEST SUITE (incl. Compose UI tests via Robolectric) ############
+$ ./gradlew :app:testDebugUnitTest  -> exit code 0 (BUILD SUCCESSFUL in 26s)
+-- per-class results (XML summary):
+com.footballiq.kids.content.ContentValidatorTest: tests=7 failures=0 errors=0 skipped=0
+com.footballiq.kids.engine.AdaptiveEngineTest: tests=10 failures=0 errors=0 skipped=0
+com.footballiq.kids.engine.AssessmentSemanticsTest: tests=6 failures=0 errors=0 skipped=0
+com.footballiq.kids.engine.EnvironmentPlanTest: tests=7 failures=0 errors=0 skipped=0
+com.footballiq.kids.engine.GameEnvironmentTest: tests=7 failures=0 errors=0 skipped=0
+com.footballiq.kids.engine.PlanGeneratorTest: tests=6 failures=0 errors=0 skipped=0
+com.footballiq.kids.engine.PromotionPolicyTest: tests=6 failures=0 errors=0 skipped=0
+com.footballiq.kids.engine.SessionResumeTest: tests=9 failures=0 errors=0 skipped=0
+com.footballiq.kids.parent.ParentAuthFlowTest: tests=13 failures=0 errors=0 skipped=0
+com.footballiq.kids.settings.SettingsPinSecurityTest: tests=10 failures=0 errors=0 skipped=0
+com.footballiq.kids.settings.SettingsSoundTest: tests=5 failures=0 errors=0 skipped=0
+com.footballiq.kids.storage.AssessmentStorageTest: tests=6 failures=0 errors=0 skipped=0
+com.footballiq.kids.storage.DatabaseMigrationTest: tests=2 failures=0 errors=0 skipped=0
+com.footballiq.kids.storage.ProfileSessionFlowTest: tests=6 failures=0 errors=0 skipped=0
+com.footballiq.kids.storage.SessionResumeFlowTest: tests=3 failures=0 errors=0 skipped=0
+com.footballiq.kids.ui.AnimationLayoutTest: tests=9 failures=0 errors=0 skipped=0
+com.footballiq.kids.ui.PersianRtlUiTest: tests=2 failures=0 errors=0 skipped=0
+com.footballiq.kids.ui.parent.ParentGateUiTest: tests=6 failures=0 errors=0 skipped=0
+
+TOTAL: 120 tests, 0 failures, 0 errors, 0 skipped/ignored
+
+############ 2) TARGETED PIN/PARENT RUN AFTER THE P1 FIX ############
+$ ./gradlew :app:testDebugUnitTest --tests SettingsPinSecurityTest --tests ParentAuthFlowTest --tests ParentGateUiTest -> exit 0 (BUILD SUCCESSFUL in 24s)
+
+BUILD SUCCESSFUL in 24s
+28 actionable tasks: 1 executed, 27 up-to-date
+
+############ 3) LINT ############
+$ ./gradlew :app:lintDebug -> exit 0
+0 errors, 58 warnings
+SUMMARY LINE: 0 errors, 58 warnings
+report file: app/build/reports/lint-results-debug.txt
+
+############ 4) DEBUG BUILD ############
+$ ./gradlew :app:assembleDebug -> exit 0 (BUILD SUCCESSFUL in 2m 31s)
+-rw-rw-r-- 1 z z 18547148 Oct 31 05:54 app/build/outputs/apk/debug/app-debug.apk
+
+############ 5) RELEASE BUILD (signed) ############
+$ ./gradlew :app:assembleRelease --no-daemon -PreleaseKeystore=... -PreleaseKeyAlias=football-iq-release ... -> exit 0
+(first attempt OOM-killed the daemon at mergeDexRelease in the 4GB sandbox; rerun with --no-daemon succeeded — recorded honestly)
+-rw-rw-r-- 1 z z 12293639 Oct 31 05:59 app/build/outputs/apk/release/app-release.apk
+
+############ 6) COMPOSE UI TEST CLASS BREAKDOWN ############
+ParentGateUiTest: 6/6 (real ParentScreen composable driven through Robolectric Compose rule)
+ParentAuthFlowTest: 13/13 (real ParentViewModel path)
+SettingsPinSecurityTest: 10/10 (repository incl. 4 new P0-9 clock tests)
+
+############ 7) ANDROIDTEST (instrumented) ############
+AppSmokeTest requires a running device/emulator — NOT RUN in this sandbox (no device). NOT TESTED, recorded as such in the final report.

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.engine.PromotionPolicyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-31T05:50:13" hostname="c-6ae5734d-14127d0f-7a47d96915dc" time="0.004">
+  <properties/>
+  <testcase name="two high scores on the SAME day count as one session" classname="com.footballiq.kids.engine.PromotionPolicyTest" time="0.0"/>
+  <testcase name="promotes with 70 percent success in two separate sessions plus variety" classname="com.footballiq.kids.engine.PromotionPolicyTest" time="0.0"/>
+  <testcase name="game evidence satisfies the variety requirement" classname="com.footballiq.kids.engine.PromotionPolicyTest" time="0.001"/>
+  <testcase name="does not promote with only one qualifying session" classname="com.footballiq.kids.engine.PromotionPolicyTest" time="0.0"/>
+  <testcase name="does not promote without context variety and without game evidence" classname="com.footballiq.kids.engine.PromotionPolicyTest" time="0.002"/>
+  <testcase name="does not promote a skill still needing help" classname="com.footballiq.kids.engine.PromotionPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

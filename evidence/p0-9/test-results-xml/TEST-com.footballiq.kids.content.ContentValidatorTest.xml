@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.footballiq.kids.content.ContentValidatorTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-31T05:50:13" hostname="c-6ae5734d-14127d0f-7a47d96915dc" time="0.131">
+  <properties/>
+  <testcase name="a consistent pack passes" classname="com.footballiq.kids.content.ContentValidatorTest" time="0.043"/>
+  <testcase name="a plan that is not 12 weeks is rejected" classname="com.footballiq.kids.content.ContentValidatorTest" time="0.004"/>
+  <testcase name="the shipped content pack itself passes validation" classname="com.footballiq.kids.content.ContentValidatorTest" time="0.074"/>
+  <testcase name="content without safety warnings is rejected" classname="com.footballiq.kids.content.ContentValidatorTest" time="0.002"/>
+  <testcase name="a lesson without safety is rejected" classname="com.footballiq.kids.content.ContentValidatorTest" time="0.001"/>
+  <testcase name="unknown references fail with a clear message" classname="com.footballiq.kids.content.ContentValidatorTest" time="0.003"/>
+  <testcase name="a multiplayer game without solo variant is rejected" classname="com.footballiq.kids.content.ContentValidatorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
