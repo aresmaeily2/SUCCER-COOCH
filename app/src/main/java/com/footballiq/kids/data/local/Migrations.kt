@@ -54,5 +54,36 @@ object Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /**
+     * v3 -> v4 (P0-11 motivation & progress engine): purely additive.
+     * Four new tables (adaptive difficulty, track snapshots, achievement
+     * unlocks, motivation event log). No existing column/table changes, so
+     * user data is untouched by definition.
+     */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `difficulty_state` (`skillId` TEXT NOT NULL, " +
+                    "`level` INTEGER NOT NULL DEFAULT 1, `lastReasonFa` TEXT NOT NULL DEFAULT '', " +
+                    "`updatedAt` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`skillId`))"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `track_snapshot` (`trackId` TEXT NOT NULL, " +
+                    "`value` INTEGER NOT NULL DEFAULT 0, `explainFa` TEXT NOT NULL DEFAULT '[]', " +
+                    "`updatedAt` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`trackId`))"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `achievement_unlock` (`achievementId` TEXT NOT NULL, " +
+                    "`titleFa` TEXT NOT NULL DEFAULT '', `family` TEXT NOT NULL DEFAULT '', " +
+                    "`unlockedAt` INTEGER NOT NULL, PRIMARY KEY(`achievementId`))"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `motivation_event` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`kind` TEXT NOT NULL, `refId` TEXT NOT NULL DEFAULT '', `createdAt` INTEGER NOT NULL, " +
+                    "`payloadJson` TEXT NOT NULL DEFAULT '')"
+            )
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 }

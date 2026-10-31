@@ -87,3 +87,45 @@ data class AppStateEntity(
     val sessionsCompleted: Int = 0,
     val contentVersion: String = "",
 )
+
+// ---------------------------------------------------------------------------
+// P0-11: motivation & progress engine tables (schema v4). Purely additive -
+// no existing table changed, so the 3 -> 4 migration only CREATEs new tables.
+// ---------------------------------------------------------------------------
+
+/** Adaptive in-session difficulty level per skill (0..4), with the explainable reason. */
+@Entity(tableName = "difficulty_state")
+data class DifficultyStateEntity(
+    @PrimaryKey val skillId: String,
+    val level: Int = 1,
+    val lastReasonFa: String = "",
+    val updatedAt: Long = 0L,
+)
+
+/** Latest value of one independent progress track (EFFORT / SKILL / PERSISTENCE). */
+@Entity(tableName = "track_snapshot")
+data class TrackSnapshotEntity(
+    @PrimaryKey val trackId: String,
+    val value: Int = 0,
+    val explainFa: String = "[]", // JSON list of explainable Persian reasons
+    val updatedAt: Long = 0L,
+)
+
+/** Permanently unlocked achievements - rewards can never be lost (no punishment). */
+@Entity(tableName = "achievement_unlock")
+data class AchievementUnlockEntity(
+    @PrimaryKey val achievementId: String,
+    val titleFa: String = "",
+    val family: String = "",
+    val unlockedAt: Long,
+)
+
+/** Motivation event log (for the impact metrics of mission section F). */
+@Entity(tableName = "motivation_event")
+data class MotivationEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kind: String,
+    val refId: String = "",
+    val createdAt: Long,
+    val payloadJson: String = "",
+)

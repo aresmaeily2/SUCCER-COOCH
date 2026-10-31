@@ -127,11 +127,11 @@ class DatabaseMigrationTest {
     }
 
     @Test
-    fun `upgrade 1 to 3 preserves profile, progress, sessions, assessments and recovers assessed state`() {
+    fun `upgrade 1 to 4 preserves profile, progress, sessions, assessments and recovers assessed state`() {
         createV1Database()
 
-        // Open through the app's production builder: Room runs both migrations and
-        // validates the schema against its v3 expectations; any migration bug throws.
+        // Open through the app's production builder: Room runs all migrations and
+        // validates the schema against its v4 expectations; any migration bug throws.
         val db = Room.databaseBuilder(context, FootballIQDatabase::class.java, dbName)
             .addMigrations(*Migrations.ALL)
             .allowMainThreadQueries()
@@ -139,7 +139,7 @@ class DatabaseMigrationTest {
         try {
             kotlinx.coroutines.runBlocking {
             val migratedVersion = db.openHelper.writableDatabase.version
-            assertEquals(3, migratedVersion)
+            assertEquals(4, migratedVersion)
 
             // profile: fields preserved, environment mapped into the new set column
             val profile = db.profileDao().get()
@@ -179,6 +179,53 @@ class DatabaseMigrationTest {
             val appState = db.appStateDao().get()
             assertEquals(2, appState!!.currentWeek)
             assertEquals(5, appState.sessionsCompleted)
+            }
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun `upgrade 3 to 4 adds motivation tables without touching user data (P0-11)`() {
+        createV1Database()
+        // bring the raw file to v3 exactly as the shipped v3 build would have it
+        val raw = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(dbName)
+                .callback(object : SupportSQLiteOpenHelper.Callback(3) {
+                    override fun onCreate(db: SupportSQLiteDatabase) {
+                        v1Ddl.forEach { db.execSQL(it) }
+                    }
+
+                    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+                        if (oldVersion < 2) Migrations.MIGRATION_1_2.migrate(db)
+                        if (oldVersion < 3) Migrations.MIGRATION_2_3.migrate(db)
+                    }
+                })
+                .build()
+        ).writableDatabase
+        raw.query("SELECT COUNT(*) FROM skill_progress").use { c -> assertTrue(c.moveToFirst()); assertEquals(3, c.getInt(0)) }
+        raw.close()
+
+        // production builder now runs MIGRATION_3_4 and validates the v4 schema
+        val db = Room.databaseBuilder(context, FootballIQDatabase::class.java, dbName)
+            .addMigrations(*Migrations.ALL)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            kotlinx.coroutines.runBlocking {
+            assertEquals(4, db.openHelper.writableDatabase.version)
+            // the four motivation tables exist and are empty-but-usable
+            db.motivationDao().upsertDifficulty(
+                com.footballiq.kids.data.local.DifficultyStateEntity(skillId = "s1", level = 2, lastReasonFa = "آزمون", updatedAt = 5)
+            )
+            assertEquals(2, db.motivationDao().difficultyFor("s1")!!.level)
+            // pre-existing user data untouched by the additive migration
+            val session = db.sessionDao().getById(1)
+            assertNotNull("session history must survive v4 migration", session)
+            assertEquals(25, session!!.durationMin)
+            val s1 = db.skillProgressDao().get("s1")!!
+            assertEquals(3, s1.score)
             }
         } finally {
             db.close()

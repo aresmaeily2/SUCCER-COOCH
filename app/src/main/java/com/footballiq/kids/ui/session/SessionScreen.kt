@@ -54,12 +54,21 @@ import com.footballiq.kids.domain.model.Exercise
 import com.footballiq.kids.domain.model.ExerciseResult
 import com.footballiq.kids.domain.model.FatigueReport
 import com.footballiq.kids.domain.model.GameScenario
+import com.footballiq.kids.domain.motivation.CoachMessage
+import com.footballiq.kids.domain.motivation.CoachMood
+import com.footballiq.kids.domain.motivation.CoachEvent
+import com.footballiq.kids.domain.motivation.FeedbackFacts
+import com.footballiq.kids.domain.motivation.ProgressTracks
 import com.footballiq.kids.ui.components.ChoiceChipsRow
 import com.footballiq.kids.ui.components.CoachBubble
+import com.footballiq.kids.ui.components.CoachStrip
 import com.footballiq.kids.ui.components.SectionCard
 import com.footballiq.kids.ui.components.StepperRow
+import com.footballiq.kids.ui.components.SuccessBurst
+import com.footballiq.kids.ui.components.TrackRing
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -83,6 +92,12 @@ data class SessionUiState(
     val startIndex: Int = 0,
     /** Bumped when the user consciously restarts; the UI re-reads startIndex. */
     val restartKey: Int = 0,
+    // P0-11: live coach feedback + session-end motivation summary
+    val animationsOn: Boolean = true,
+    val stepFeedback: CoachMessage? = null,
+    val coachMood: CoachMood = CoachMood.CHEER,
+    val unlockedTitles: List<String> = emptyList(),
+    val tracks: ProgressTracks? = null,
 )
 
 /**
@@ -141,6 +156,7 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
                     _state.value = SessionUiState(
                         loading = false, plan = plan, resumedFrom = active,
                         startIndex = startIndex,
+                        animationsOn = container.settingsRepository.settings.first().animationsOn,
                     )
                 } else if (profile != null) {
                     val options = profile.environments.sortedBy { it.ordinal }
@@ -189,11 +205,13 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
             lessonId = plan.lesson?.id, gameId = plan.game?.id,
             exerciseIds = plan.exercises.map { it.id },
         )
-        _state.value = SessionUiState(loading = false, plan = plan)
+        _state.value = SessionUiState(loading = false, plan = plan, animationsOn = container.settingsRepository.settings.first().animationsOn)
     }
 
     fun saveStep(exercise: Exercise, reps: Int, success: Float, difficulty: Difficulty, helpNeeded: Boolean) {
         viewModelScope.launch {
+            // P0-11: honest improvement fact needs the PREVIOUS attempt of the same exercise.
+            val previous = results.firstOrNull { it.exerciseId == exercise.id }
             results.removeAll { it.exerciseId == exercise.id }
             results.add(
                 ExerciseResult(
@@ -202,6 +220,21 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
                 )
             )
             container.trainingRepository.saveProgress(sessionId, results)
+
+            // Coach feedback driven by the REAL event (never generic praise).
+            val event = if (success < 0.5f) CoachEvent.STEP_RETRY_AFTER_MISS else CoachEvent.STEP_SUCCESS
+            val msg = container.motivationRepository.coachMessage(
+                event,
+                FeedbackFacts(
+                    exerciseTitle = exercise.titleFa,
+                    repCount = reps,
+                    successRate = success,
+                    improved = previous != null && success > previous.successRate,
+                ),
+            )
+            _state.value = _state.value.copy(stepFeedback = msg)
+            container.coachNarrator.speak(msg.text)
+            if (success >= 0.7f) container.soundManager.play(SoundManager.Sfx.SUCCESS)
         }
     }
 
@@ -215,15 +248,32 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 val outcome = container.trainingRepository.completeSession(sessionId, fatigue, durationMin.coerceAtLeast(1))
-                // Real sound feedback (audit fix P1): the toggle truly controls this.
-                container.soundManager.play(
-                    if (outcome.successRate >= 0.7f || outcome.promoted) SoundManager.Sfx.SUCCESS else SoundManager.Sfx.CLICK
+                // P0-11: motivation engine - tracks, achievements, journey + coach finale
+                val content = container.contentRepository.load()
+                val levelOf = content.skills.associate { it.id to it.level }
+                val titleOf = content.skills.associate { it.id to it.title }
+                val motivation = container.motivationRepository.onSessionCompleted(
+                    sessionId, outcome.promoted,
+                    skillLevelOf = { levelOf[it] },
+                    skillTitleOf = { id -> titleOf[id] ?: id },
                 )
+                // Celebration sounds hierarchy: promotion > badge > success
+                val sfx = when {
+                    outcome.promoted -> SoundManager.Sfx.LEVELUP
+                    motivation.newlyUnlocked.isNotEmpty() -> SoundManager.Sfx.BADGE
+                    outcome.successRate >= 0.7f -> SoundManager.Sfx.SUCCESS
+                    else -> SoundManager.Sfx.CLICK
+                }
+                container.soundManager.play(sfx)
+                container.coachNarrator.speak(motivation.finalMessage.text)
                 _state.value = _state.value.copy(
                     finished = true,
-                    finishedMessage = outcome.message,
+                    finishedMessage = motivation.finalMessage.text,
                     finishedSuccess = outcome.successRate,
                     promoted = outcome.promoted,
+                    coachMood = motivation.finalMessage.mood,
+                    unlockedTitles = motivation.newlyUnlocked.map { it.titleFa },
+                    tracks = motivation.tracks,
                 )
             } catch (e: Exception) {
                 container.soundManager.play(SoundManager.Sfx.ERROR)
@@ -321,6 +371,11 @@ fun SessionScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(14.dp))
+                // P0-11: live coach feedback right where the child acts
+                state.stepFeedback?.let { fb ->
+                    CoachStrip(message = fb, characterSize = 48.dp, animate = state.animationsOn)
+                    Spacer(Modifier.height(8.dp))
+                }
                 when (current.first) {
                     Kind.WARMUP -> ExerciseStep(
                         exercise = current.second!!, label = "گرم‌کردن",
@@ -571,7 +626,28 @@ private fun FinishedStep(state: SessionUiState, onFinished: () -> Unit) {
         } else {
             Text("جلسه ثبت شد!", style = MaterialTheme.typography.headlineMedium)
         }
-        CoachBubble(state.finishedMessage)
+        // P0-11: the coach character reacts with the mood matched to the real outcome
+        SuccessBurst(visible = true, animate = state.animationsOn)
+        CoachStrip(message = CoachMessage(state.finishedMessage, state.coachMood), characterSize = 72.dp, animate = state.animationsOn)
+
+        // the three INDEPENDENT tracks - even a hard session shows growth
+        state.tracks?.let { tracks ->
+            SectionCard(title = "پیشرفت امروز تو") {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    tracks.all.forEach { TrackRing(it, animate = state.animationsOn) }
+                }
+            }
+        }
+
+        if (state.unlockedTitles.isNotEmpty()) {
+            SectionCard(title = "نشان‌های جدید") {
+                state.unlockedTitles.forEach { Text("🏆 $it", style = MaterialTheme.typography.bodyLarge) }
+            }
+        }
+
         SectionCard(title = "خلاصه جلسه") {
             Text("درصد اجرای موفق: ${faDigits((state.finishedSuccess * 100).toInt())}٪", style = MaterialTheme.typography.bodyLarge)
             Text("پیشرفت بعد از این جلسه به‌صورت خودکار ثبت شد.", style = MaterialTheme.typography.bodySmall, color = InkSoft)

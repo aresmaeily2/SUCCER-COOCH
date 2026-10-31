@@ -21,7 +21,7 @@ class SoundManager(
     context: Context,
     settingsRepository: SettingsRepository,
 ) {
-    enum class Sfx { SUCCESS, CLICK, ERROR }
+    enum class Sfx { SUCCESS, CLICK, ERROR, BADGE, LEVELUP }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val soundPool = SoundPool.Builder()
@@ -38,6 +38,9 @@ class SoundManager(
         Sfx.SUCCESS to soundPool.load(context, R.raw.sfx_success, 1),
         Sfx.CLICK to soundPool.load(context, R.raw.sfx_click, 1),
         Sfx.ERROR to soundPool.load(context, R.raw.sfx_error, 1),
+        // P0-11: achievement + journey-promotion celebration sounds
+        Sfx.BADGE to soundPool.load(context, R.raw.sfx_badge, 1),
+        Sfx.LEVELUP to soundPool.load(context, R.raw.sfx_levelup, 1),
     )
 
     @Volatile

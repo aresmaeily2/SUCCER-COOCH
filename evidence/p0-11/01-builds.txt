@@ -1,0 +1,6 @@
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+BUILD_OK
+-rw-rw-r-- 1 z z 18806588 Oct 31 09:19 app/build/outputs/apk/debug/app-debug.apk
+-rwxr-xr-x 1 z z 12293639 Oct 31 06:48 app/build/outputs/apk/release/app-release.apk

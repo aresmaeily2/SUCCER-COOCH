@@ -1,0 +1,11 @@
+=== P0-11 release APK ===
+package: name='com.footballiq.kids' versionCode='2' versionName='1.0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+targetSdkVersion:'35'
+
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Signer #1 certificate DN: CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR
+Signer #1 certificate SHA-256 digest: b32fff3113ebd585703600a6de51ebc46bf493c7b955ee117c95a459fe30a7f1
+Signer #1 public key SHA-256 digest: f7d03e7c53ba9b781de515b00dbe091abaf3a24a9be1c6bf8aca44846e94c0f5
+
+fb610b9641ef5ec2633b1565f66a518585e8dcf041682bf7b490b2ef33b896b3  app/build/outputs/apk/release/app-release.apk

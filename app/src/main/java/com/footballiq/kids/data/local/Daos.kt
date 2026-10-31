@@ -121,3 +121,52 @@ interface AppStateDao {
     @Query("DELETE FROM app_state")
     suspend fun delete()
 }
+
+// ---------------------------------------------------------------------------
+// P0-11: motivation & progress engine DAOs
+// ---------------------------------------------------------------------------
+
+@Dao
+interface MotivationDao {
+    @Query("SELECT * FROM difficulty_state WHERE skillId = :skillId")
+    suspend fun difficultyFor(skillId: String): DifficultyStateEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDifficulty(state: DifficultyStateEntity)
+
+    @Query("SELECT * FROM track_snapshot")
+    fun observeTracks(): Flow<List<TrackSnapshotEntity>>
+
+    @Query("SELECT * FROM track_snapshot")
+    suspend fun tracks(): List<TrackSnapshotEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertTrack(snapshot: TrackSnapshotEntity)
+
+    @Query("SELECT * FROM achievement_unlock ORDER BY unlockedAt DESC")
+    fun observeAchievements(): Flow<List<AchievementUnlockEntity>>
+
+    @Query("SELECT achievementId FROM achievement_unlock")
+    suspend fun unlockedIds(): List<String>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertUnlock(unlock: AchievementUnlockEntity)
+
+    @Insert
+    suspend fun insertEvent(event: MotivationEventEntity)
+
+    @Query("SELECT * FROM motivation_event WHERE kind = :kind ORDER BY createdAt DESC LIMIT :limit")
+    suspend fun recentEvents(kind: String, limit: Int): List<MotivationEventEntity>
+
+    @Query("DELETE FROM difficulty_state")
+    suspend fun deleteAllDifficulty()
+
+    @Query("DELETE FROM track_snapshot")
+    suspend fun deleteAllTracks()
+
+    @Query("DELETE FROM achievement_unlock")
+    suspend fun deleteAllAchievements()
+
+    @Query("DELETE FROM motivation_event")
+    suspend fun deleteAllEvents()
+}

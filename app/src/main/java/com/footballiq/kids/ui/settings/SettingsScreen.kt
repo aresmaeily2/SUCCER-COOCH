@@ -85,6 +85,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setSound(on: Boolean) = viewModelScope.launch { container.settingsRepository.setSound(on); load() }
     fun setAnimations(on: Boolean) = viewModelScope.launch { container.settingsRepository.setAnimations(on); load() }
+    /** P0-11: coach voice narration (on-device TTS with silent fallback). */
+    fun setCoachVoice(on: Boolean) = viewModelScope.launch { container.settingsRepository.setCoachVoice(on); load() }
 }
 
 /** Settings (PRD 4.8): sound, animations, notifications, privacy info, delete profile. */
@@ -135,8 +137,9 @@ fun SettingsScreen(
         SectionCard(title = "صدا و انیمیشن") {
             ToggleRow("افکت‌های صوتی", state.settings.soundOn) { viewModel.setSound(it) }
             ToggleRow("انیمیشن‌های آموزشی", state.settings.animationsOn) { viewModel.setAnimations(it) }
+            ToggleRow("صدای کوچ نیما (راهنمای گفتاری)", state.settings.coachVoiceOn) { viewModel.setCoachVoice(it) }
             Text(
-                "افکت‌های صوتی کوتاه و محلی هستند (پخش موفقیت/کلیک/خطا) و هیچ صدای اضافه‌ای پخش نمی‌شود.",
+                "افکت‌های صوتی کوتاه و محلی هستند. صدای نیما با موتور گفتار خودِ دستگاه پخش می‌شود (بدون اینترنت)؛ اگر دستگاه موتور فارسی نداشته باشد، خودکار بی‌صدا می‌شود و متن‌ها همان راهنمای کامل هستند.",
                 style = MaterialTheme.typography.bodySmall, color = InkSoft,
             )
         }

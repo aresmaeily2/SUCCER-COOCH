@@ -273,18 +273,20 @@ private fun pathPoint(path: List<List<Float>>, t: Float, fallbackX: Float, fallb
 }
 
 @Composable
-private fun animProgress(durationSec: Int, playing: Boolean): State<Float> {
+private fun animProgress(durationSec: Int, playing: Boolean, speed: Float = 1f): State<Float> {
     // Lint fix (UnrememberedMutableState): the frozen progress value must be
     // remembered, otherwise recomposition recreates it every frame.
     if (!playing) {
         return remember(playing) { androidx.compose.runtime.mutableFloatStateOf(1f) }
     }
     val transition = rememberInfiniteTransition(label = "motion")
+    // P0-11: slow-motion support (speed 0.5f = half speed for technique study)
+    val effectiveMs = (durationSec * 1000f / speed.coerceIn(0.25f, 2f)).toInt()
     return transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = durationSec * 1000, easing = LinearEasing),
+            animation = tween(durationMillis = effectiveMs, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "motionProgress",
@@ -301,10 +303,12 @@ fun MotionDiagram(
     animation: MotionAnimation?,
     playing: Boolean,
     modifier: Modifier = Modifier,
+    /** P0-11: playback speed multiplier (0.5f = slow motion for technique study). */
+    speed: Float = 1f,
 ) {
     val textMeasurer = rememberTextMeasurer()
     val isError = animation?.type == "ERROR"
-    val progress: State<Float> = animProgress(animation?.durationSec ?: 6, playing)
+    val progress: State<Float> = animProgress(animation?.durationSec ?: 6, playing, speed)
 
     Canvas(modifier = modifier.fillMaxWidth().height(210.dp)) {
         val w = size.width

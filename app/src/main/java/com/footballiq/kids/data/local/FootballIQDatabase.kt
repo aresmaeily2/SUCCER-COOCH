@@ -12,8 +12,12 @@ import androidx.room.RoomDatabase
         SessionEntity::class,
         AssessmentEntity::class,
         AppStateEntity::class,
+        DifficultyStateEntity::class,
+        TrackSnapshotEntity::class,
+        AchievementUnlockEntity::class,
+        MotivationEventEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class FootballIQDatabase : RoomDatabase() {
@@ -22,6 +26,7 @@ abstract class FootballIQDatabase : RoomDatabase() {
     abstract fun sessionDao(): SessionDao
     abstract fun assessmentDao(): AssessmentDao
     abstract fun appStateDao(): AppStateDao
+    abstract fun motivationDao(): MotivationDao
 
     companion object {
         /**

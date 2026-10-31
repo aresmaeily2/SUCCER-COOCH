@@ -39,6 +39,10 @@ data class AppSettings(
      * (records written by older builds keep wall-clock-only behaviour).
      */
     val lastFailedPinAtBoot: Long = 0L,
+    /** P0-11: coach voice narration (on-device TTS with silent fallback). */
+    val coachVoiceOn: Boolean = true,
+    /** P0-11: last used coach message per event type (anti-repetition across runs). */
+    val coachLastMessagesJson: String = "{}",
 )
 
 /** Result of a parent PIN verification (P0-6, F-5). */
@@ -88,6 +92,9 @@ class SettingsRepository(
         val PIN_FAILURES = intPreferencesKey("parent_pin_failures")
         val PIN_LAST_FAILURE = longPreferencesKey("parent_pin_last_failure")
         val PIN_LAST_FAILURE_BOOT = longPreferencesKey("parent_pin_last_failure_boot")
+        // P0-11: coach voice narration (on-device TTS) + anti-repetition memory.
+        val COACH_VOICE = booleanPreferencesKey("coach_voice_on")
+        val COACH_LAST_MESSAGES = stringPreferencesKey("coach_last_messages_json")
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data.map { p ->
@@ -98,11 +105,20 @@ class SettingsRepository(
             failedPinAttempts = p[Keys.PIN_FAILURES] ?: 0,
             lastFailedPinAt = p[Keys.PIN_LAST_FAILURE] ?: 0L,
             lastFailedPinAtBoot = p[Keys.PIN_LAST_FAILURE_BOOT] ?: 0L,
+            coachVoiceOn = p[Keys.COACH_VOICE] ?: true,
+            coachLastMessagesJson = p[Keys.COACH_LAST_MESSAGES] ?: "{}",
         )
     }
 
     suspend fun setSound(on: Boolean) = context.settingsStore.edit { it[Keys.SOUND] = on }
     suspend fun setAnimations(on: Boolean) = context.settingsStore.edit { it[Keys.ANIMATIONS] = on }
+
+    /** P0-11: coach voice narration toggle (on-device TTS, silent fallback). */
+    suspend fun setCoachVoice(on: Boolean) = context.settingsStore.edit { it[Keys.COACH_VOICE] = on }
+
+    /** P0-11: persist the coach's anti-repetition memory across app runs. */
+    suspend fun setCoachLastMessages(json: String) =
+        context.settingsStore.edit { it[Keys.COACH_LAST_MESSAGES] = json }
 
     suspend fun setParentPin(pin: String) {
         context.settingsStore.edit { it[Keys.PIN_HASH] = hashPinV2(pin) }
