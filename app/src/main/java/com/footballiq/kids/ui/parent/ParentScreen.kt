@@ -96,7 +96,9 @@ data class ParentUiState(
  * production path. Setup stores only a salted PBKDF2 record (via the existing
  * SettingsRepository - never plain text, never a default code). Verification
  * goes through checkParentPin which counts failures and returns LOCKED after
- * three wrong attempts for 30 seconds (persisted, so it survives restarts).
+ * three wrong attempts for 30 seconds (persisted across kills AND device-clock
+ * changes - the window only expires when both the wall clock and the monotonic
+ * boot clock agree it has passed; P0-9).
  * The unlocked flag lives only in this view model instance: exiting the area
  * or killing the app always re-locks the parent section.
  */
@@ -456,6 +458,11 @@ private fun ParentDashboardContent(state: ParentUiState, viewModel: ParentViewMo
                 onBack()
             }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت") }
             Text("بخش والد", style = MaterialTheme.typography.headlineSmall)
+        }
+        // P0-9: the defense-in-depth rejection (sensitive op while locked) is
+        // now visible to the user instead of being silently swallowed.
+        state.message?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
         Spacer(Modifier.height(10.dp))
         state.report?.let { report ->
