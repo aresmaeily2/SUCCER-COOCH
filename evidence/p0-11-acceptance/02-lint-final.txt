@@ -1,0 +1,4 @@
+# P0-11 acceptance gate - lint (lintDebug) - 2026-10-31T16:40Z
+errors=0 warnings=58 information=4
+baseline parity: P0-11 report said 0 errors / 58 warnings
+note: 'Library lint checks out of date' message = skipped outdated library checks (unrelated to app code)

@@ -1,0 +1,31 @@
+# P0-11 acceptance gate - FINAL full test run
+# commit 89c26ce (tree of this gate) + AcceptanceScenarioTraceTest (acceptance harness, test-only)
+   6  com.footballiq.kids.acceptance.AcceptanceScenarioTraceTest
+   7  com.footballiq.kids.content.ContentValidatorTest
+  10  com.footballiq.kids.engine.AdaptiveEngineTest
+   6  com.footballiq.kids.engine.AssessmentSemanticsTest
+   7  com.footballiq.kids.engine.EnvironmentPlanTest
+   7  com.footballiq.kids.engine.GameEnvironmentTest
+   6  com.footballiq.kids.engine.PlanGeneratorTest
+   6  com.footballiq.kids.engine.PromotionPolicyTest
+   9  com.footballiq.kids.engine.SessionResumeTest
+   8  com.footballiq.kids.motivation.AchievementEngineTest
+   7  com.footballiq.kids.motivation.AdaptiveDifficultyTest
+   7  com.footballiq.kids.motivation.CoachFeedbackTest
+   4  com.footballiq.kids.motivation.MotivationFlowTest
+   5  com.footballiq.kids.motivation.PlayerJourneyTest
+   6  com.footballiq.kids.motivation.ProgressTracksTest
+  13  com.footballiq.kids.parent.ParentAuthFlowTest
+  13  com.footballiq.kids.settings.SettingsPinSecurityTest
+   5  com.footballiq.kids.settings.SettingsSoundTest
+   6  com.footballiq.kids.storage.AssessmentStorageTest
+   3  com.footballiq.kids.storage.DatabaseMigrationTest
+   6  com.footballiq.kids.storage.ProfileSessionFlowTest
+   3  com.footballiq.kids.storage.SessionResumeFlowTest
+   9  com.footballiq.kids.ui.AnimationLayoutTest
+   2  com.footballiq.kids.ui.PersianRtlUiTest
+   6  com.footballiq.kids.ui.parent.ParentGateUiTest
+   3  com.footballiq.kids.ui.prototype.PrototypeRenderTest
+TOTAL tests=170 failures=0 errors=0 skipped=0 classes=26
+date=2026-10-31T16:29:56.254006Z
+jvm=Temurin 21.0.13+9  gradle=8.10.2  sdk=platforms;android-35 build-tools;35.0.0

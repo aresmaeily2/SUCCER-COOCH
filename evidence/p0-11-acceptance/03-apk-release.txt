@@ -1,0 +1,39 @@
+# P0-11 acceptance gate - RELEASE APK built from commit 89c26ce - 2026-10-31T16:40Z
+
+== build tree ==
+89c26ce2d9042628ec006843bda969c26cd5fad5
+ M evidence/p0-11/screens/home.png
+?? app/src/test/java/com/footballiq/kids/acceptance/
+?? app/src/test/java/com/footballiq/kids/ui/prototype/PrototypeAnimationVideoTest.kt
+?? evidence/p0-11-acceptance/
+
+== file ==
+-rw-rw-r-- 1 z z 12503847 Oct 31 16:25 app/build/outputs/apk/release/app-release.apk
+22fe02533bb1c92267a29f44b761032c68c82563e3edd5377f259d8d5705c3f7  app/build/outputs/apk/release/app-release.apk
+
+== badging (aapt2) ==
+package: name='com.footballiq.kids' versionCode='2' versionName='1.0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'26'
+targetSdkVersion:'35'
+uses-permission: name='com.footballiq.kids.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Football IQ Kids'
+application-label-af:'Football IQ Kids'
+
+== apksigner verify --print-certs ==
+Signer #1 certificate DN: CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR
+Signer #1 certificate SHA-256 digest: b32fff3113ebd585703600a6de51ebc46bf493c7b955ee117c95a459fe30a7f1
+Signer #1 certificate SHA-1 digest: 0e198ab7aef4a354c52e12cd4e42dd3ab0d5faa1
+Signer #1 certificate MD5 digest: ecb15bcf29c3d0e233cfaf485c901bc8
+
+== scheme table ==
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+
+== keystore provenance ==
+keystore: /home/z/my-project/download/release-signing/football-iq-release.keystore (OUTSIDE the repo, gitignored since P0-9; commit b6d325f)
+certificate SHA-256 b32fff31... is IDENTICAL to P0-10/P0-11 evidence -> update-compatible with previously installed signed builds

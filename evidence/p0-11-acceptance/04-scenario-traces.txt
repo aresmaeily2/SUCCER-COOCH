@@ -1,0 +1,67 @@
+# P0-11 Acceptance Gate - mission 2: real engine traces for the six scenarios
+# Source: gradle testDebugUnitTest --tests com.footballiq.kids.acceptance.AcceptanceScenarioTraceTest
+# Commit: 89c26ce  Run date: 2026-10-31T16:22:29Z
+# All six tests PASSED; markers: [REC]=data recorded [ENGINE]=decision [EXP]=child experience [WHY]=rationale [GUARD]=safeguards
+=================== SCENARIO 1: کودک تلاش می‌کند ولی هنوز موفق نمی‌شود ===================
+[REC]    session COMPLETED (20min, HOME) + ExerciseResult(reps=6, rate=0.30, HARD, helpNeeded=true)
+[REC]    motivation_event rows + 3 track_snapshot rows persisted in Room v4
+[REC]    tracks: effort=35, skill=0, persistence=25
+[ENGINE] first session also unlocks the practice-first badge - the finale celebrates it:
+[ENGINE] final message (achievement precedence): ««اولین قدم» حالا مال توست. به مجموعه‌ات اضافه شد!» mood=CHEER
+[ENGINE] CoachFeedback(SESSION_COMPLETED_LOW) wording: «امروز روز ساده‌ای بود؛ هیچ عجله‌ای نیست. ما از همین‌جا ادامه می‌دهیم.»
+[ENGINE] AdaptiveDifficulty intentionally HOLDS - one attempt is not enough signal:
+[ENGINE]   decision=HOLD level=BASE reason=«سطح فعلی در ناحیه چالشِ درست است؛ بدون تغییر ادامه می‌دهیم.»
+[EXP]    پایان جلسه: پیام آرام و راهنما؛ حلقه تلاش و پشتکار پر می‌شود؛ حلقه مهارت هنوز صفر است ولی هیچ پیام شکستی وجود ندارد
+[WHY]    تمام‌کردن یک جلسه سخت خودش موفقیت است؛ دشواری بعد از یک تلاش تغییر نمی‌کند تا قضاوت زودهنگام رخ ندهد
+[GUARD]  زبان شکست ممنوع (فهرست ممنوعه asserted)؛ به‌جای جریمه، پشتکار رشد می‌کند؛ هیچ مقایسه‌ای در هیچ موتوری وجود ندارد
+[REC]    difficulty_note visible to parent: «سطح فعلی در ناحیه چالشِ درست است؛ بدون تغییر ادامه می‌دهیم.»
+=================== SCENARIO 2: کودک پس از چند تلاش عملکرد بهتری نشان می‌دهد ===================
+[REC]    attempt#1 stored: rate=0.30, helpNeeded=true
+[ENGINE] CoachFeedback(STEP_RETRY_AFTER_MISS): «برویم سراغ همان حرکت با قدم‌های کوچک‌تر؛ با هم جلو می‌رویم.»
+[REC]    attempt#2 stored: rate=0.55 (previous attempt of this exercise: 0.30)
+[ENGINE] CoachFeedback(STEP_SUCCESS, improved=TRUE): «تماس پایت با توپ در تمرین بهتر شد.»
+[ENGINE] honesty gate: improved=FALSE -> «اجرای امروز ثبت شد؛ هر تکرار تو را دقیق‌تر می‌کند.» (fact-free support, no invented claim)
+[ENGINE] anti-repetition LRU: consecutive STEP_SUCCESS texts differ («تماس پایت با توپ در تمرین بهتر شد.»)
+[EXP]    کودک اول راهنمایی می‌گیرد؛ بعد تشویق واقعی می‌بیند؛ جمله «بهتر شد» فقط وقتی گفته می‌شود که داده واقعی آن ثبت شده باشد
+[WHY]    تفاوت تلاش اول و دوم از داده واقعی همان تمرین می‌آید (0.30 -> 0.55)؛ موتور بدون شواهد ادعا نمی‌کند
+[GUARD]  claimsImprovement templates gated by FeedbackFacts.improved (asserted)؛ پیام تکراری ممنوع (asserted)؛ بدون تشویق بی‌پشتوانه
+=================== SCENARIO 3: کودک یک مهارت را به سطح تسلط می‌رساند ===================
+[REC]    2 completed sessions at 90%+ (no assessment yet)
+[ENGINE] PlayerJourney: current=ROOKIE - حجم تمرین بدون ارزیابی هرگز ارتقا نمی‌دهد
+[REC]    recordAssessment(score=2, SELF) -> SkillProgress(assessed=true, score=2)
+[ENGINE] PlayerJourney: mastered=[تازه‌کار], current=BALL_EXPLORER
+[ENGINE] AchievementEngine: + [نشان «آشنایی»]
+[ENGINE] AchievementEngine: + [تسلط: آشنایی]
+[ENGINE] CoachFeedback(PROMOTED): ««اولین قدم» حالا مال توست. به مجموعه‌ات اضافه شد!»
+[REC]    achievement_unlock rows persisted: [practice-first, skill-badge-s0, mastery-s0]
+[EXP]    ایستگاه «تازه‌کار» روی نقشه مسیر باز می‌شود، ایستگاه «کاوشگر توپ» شروع می‌شود، نشان مهارت دائمی می‌شود و نیما پیام ارتقا می‌گوید
+[WHY]    ارتقا فقط با ارزیابی واقعی (score>=2) رخ می‌دهد - نه روزهای استفاده، نه حجم تمرین (همان‌طور که asserted شد)
+[GUARD]  آستانه مسیر = ارزیابی واقعی؛ نشان‌ها هرگز پس گرفته نمی‌شوند؛ پیام، کار خود کودک را تأیید می‌کند نه شانس را
+=================== SCENARIO 4: کودک چند بار اشتباه می‌کند و نیاز به تشویق و راهنمایی دارد ===================
+[ENGINE] miss#1 STEP_RETRY_AFTER_MISS: «اشتباهت به من گفت روی کدام قسمت باید با هم کار کنیم. بیا یک روش دیگر را تمرین کنیم.»
+[ENGINE] miss#2 STEP_RETRY_AFTER_MISS: «برویم سراغ همان حرکت با قدم‌های کوچک‌تر؛ با هم جلو می‌رویم.»
+[ENGINE] miss#3 STEP_RETRY_AFTER_MISS: «آفرین که بعد از اشتباه دوباره امتحان کردی؛ این دقیقاً کاری است که بازیکنان خوب می‌کنند.»
+[REC]    3 weak exercise results stored (rates 0.20/0.30/0.25, 2x HARD, 2x helpNeeded)
+[ENGINE] anti-repetition: all 3 guidance texts are distinct (LRU memory)
+[REC]    tracks: effort=35, skill=0, persistence=25
+[ENGINE] AdaptiveDifficulty: level=0 (میانگین موفقیت اخیر 25٪ بود؛ تمرین به مراحل کوچک‌تر تقسیم و نمونه نمایشی اضافه می‌شود.)
+[EXP]    هر اشتباه: یک قدم کوچک‌تر + نمایش دوباره نمونه؛ پایان جلسه: پیام حمایی، حلقه پشتکار پر می‌شود، تمرین ساده‌تر پیشنهاد می‌شود
+[WHY]    نشانه‌های تلاش سنگین (میانگین <۰٫۴ یا ۲ بار «سخت» یا درخواست کمک) موتور را به تقسیم گام‌ها وادار می‌کند - نه به جریمه
+[GUARD]  اشتباه = اطلاعات + قدم بعدی؛ کلمه «شکست» هرگز ظاهر نمی‌شود (asserted)؛ تغییر دشواری ملایم است و برای والد توضیح فارسی دارد
+=================== SCENARIO 5: کودک پس از وقفه به برنامه بازمی‌گردد ===================
+[REC]    one session completed 5 days ago (rate=0.85)
+[REC]    effort at break=35, at return=35 - absence decremented NOTHING
+[ENGINE] AchievementEngine: + «بازگشت قهرمانانه» (return-strong) after the >=3-day gap
+[ENGINE] CoachFeedback(RETURN_AFTER_BREAK): «سلام برگشتی! استراحت کردی و حالا آماده‌ای؛ از همان‌جا که بودیم ادامه می‌دهیم.»
+[REC]    achievement_unlock rows persisted: [practice-first, return-strong]
+[EXP]    پیام خوش‌آمد + نشان «بازگشت قهرمانانه» + همه نشان‌ها و حلقه‌ها سر جایشان هستند؛ هیچ عددی کم نشده است
+[WHY]    استراحت بخشی از تمرین حرفه‌ای است؛ معماری هیچ شمارنده کاهنده‌ای ندارد (پنجره ۱۴ روزه، دستاورد پایدار، بدون استریک تنبیهی)
+[GUARD]  غیبت هیچ چیزی را کم نمی‌کند (asserted: مقدار تلاش برابر ماند)؛ به‌جای جریمه، بازگشت شناسایی می‌شود
+=================== SCENARIO 6: دشواری تمرین با توجه به عملکرد تغییر می‌کند ===================
+[REC]    session A: 3 exercises, rates 0.90/0.85/0.88, one EASY report
+[ENGINE] AdaptiveDifficulty: level=2 reason=«موفقیت راحت بود؛ یک متغیر دشواری (فاصله/سرعت/دقت) کمی بیشتر می‌شود.»
+[REC]    session B: 3 exercises, rates 0.30/0.25/0.35, two HARD reports + help requested
+[ENGINE] AdaptiveDifficulty: level=1 reason=«میانگین موفقیت اخیر 30٪ بود؛ تمرین به مراحل کوچک‌تر تقسیم و نمونه نمایشی اضافه می‌شود.»
+[EXP]    پیشنهاد دشواری روی تمرین بعدی عوض می‌شود (۱ پله، با توضیح فارسی)؛ انتخاب نهایی با کودک است (پیشنهاد، نه تحمیل)
+[WHY]    موفقیت راحت (میانگین >=۰٫۸ یا گزارش «آسان») -> +۱ پله؛ تلاش سنگین (میانگین <۰٫۴ یا ۲ بار «سخت») -> −۱ پله + ساده‌سازی
+[GUARD]  حداکثر ±۱ پله در هر جلسه (asserted)؛ سطح همیشه در بازه ۰..۴ (asserted)؛ بدون جهش دشواری؛ دلیل برای والد قابل‌خواندن است
