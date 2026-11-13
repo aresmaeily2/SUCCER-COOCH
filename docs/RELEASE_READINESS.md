@@ -8,7 +8,7 @@
 |---|---|
 | Current version | `versionName 1.0.1`, `versionCode 2` (`app/build.gradle.kts`) |
 | Git tag | `v1.0.0` (initial delivery tag on `main`; `v1.0.1` lives as a branch state, not yet tagged) |
-| GitHub Release object | **None exists** — and none may be created without owner approval (see §6) |
+| GitHub Release object | **One release exists — v1.0.0 (created 2026-10-30, id 429102928) and its assets include a debug-signed `release` APK.** Correction of an earlier version of this document (which stated "none exists"). Remediation required — see §6a |
 | Repository visibility | Private; **not changed** by the engineering work (owner decision, [OPEN_SOURCE_AUDIT.md](OPEN_SOURCE_AUDIT.md) §5) |
 
 ## 2. Build variants (separated as required)
@@ -56,3 +56,18 @@ The release build type's no-debug-fallback rule is enforced in code (`app/build.
 - A GitHub Release may be created **only after** G1–G7 pass **and** the owner approves it explicitly.
 - **Never** attach a debug-signed (or unsigned) APK to a public release. If signing material is unavailable, the release (if ever made) must be source-only with the APK explicitly marked BLOCKED in the notes.
 - Release notes should be generated from the repository's release-notes configuration (`.github/release.yml`, added with the governance files) and must not include private project information.
+
+## 6a. Known violation on the existing v1.0.0 release (owner remediation required)
+
+Discovered during the 2026-11-13/14 engineering audit: a GitHub Release was published for tag `v1.0.0` on 2026-10-30 with two assets — `FootballIQKids-v1.0.0-debug.apk` and `FootballIQKids-v1.0.0-release.apk`, the latter described in the release notes as "signed with the debug key (family testing only)". This directly violates the policy above ("never attach a debug-signed APK to a public release" / Phase-9 rule "do not upload a debug-signed APK as an official production release").
+
+What was and was not done by the automated audit:
+
+- The release was **not deleted and its assets were not modified** — deleting an owner-published release is an owner-level destructive action.
+- The violation is recorded here and in [OPEN_SOURCE_AUDIT.md](OPEN_SOURCE_AUDIT.md) §5/§7 as a P1 finding.
+- Remediation is an owner decision, one of:
+  1. **Delete** the release and re-publish it after G5 (valid release keystore) passes, with the signed APK;
+  2. **Convert it to a draft/pre-release** and replace or remove the debug-signed release asset, keeping only the debug APK clearly marked for testing;
+  3. Leave it with a prominent warning — acceptable only while the repository stays private.
+
+Until one of these happens, the release must be treated as **non-distributable**.

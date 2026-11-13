@@ -112,7 +112,7 @@ The repository is **private** and stays private. The following decisions cannot 
 | 2 | Confirm Vazirmatn TTF provenance + add OFL-1.1 attribution file | Fonts bundled without attribution (§3.1) | Clean redistribution of the font files |
 | 3 | Confirm WAV sound-effect provenance | Undocumented (§3.2) | Clean redistribution of `res/raw` |
 | 4 | Approve public repository visibility | Private; **visibility not changed by this work** | Publishing / flipping repo visibility |
-| 5 | Approve GitHub Release publication | Tag `v1.0.0` exists from initial delivery; **no GitHub Release object created**; production APK distribution BLOCKED pending valid release keystore (see [RELEASE_READINESS.md](RELEASE_READINESS.md)) | Official release with signed APK |
+| 5 | Approve GitHub Release publication | **A v1.0.0 GitHub Release already exists (2026-10-30) and its assets include a debug-signed `release` APK** — policy violation recorded in [RELEASE_READINESS.md](RELEASE_READINESS.md) §6a; production APK distribution remains BLOCKED pending a valid release keystore | Official release with signed APK; remediation of the v1.0.0 release |
 | 6 | Qualified football-coach review of the content pack | Pending (explicitly not claimed) | Any "professionally reviewed content" statement |
 
 > **Interim state (safe default, no action needed):** all rights reserved by the repository owner. © 2025–2026 aresmaeily2. All files in this private repository remain proprietary until decision items 1–4 are approved. The governance documents added in this change (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, templates, Dependabot) contain no private project information and are inert until the repository becomes public; they are prepared so the owner's approval is a visibility toggle, not a writing project.
@@ -138,6 +138,7 @@ These properties make the codebase safe to publish from a child-privacy standpoi
 | Severity | Finding | Location | Action |
 |---|---|---|---|
 | P1 | No LICENSE file; project license undefined | repo root | Owner decision (§5.1) |
+| P1 | **Existing v1.0.0 GitHub Release carries a debug-signed `release` APK** (published 2026-10-30, before the signing rules were established) | GitHub Release v1.0.0 (id 429102928) | Owner remediation per [RELEASE_READINESS.md](RELEASE_READINESS.md) §6a: delete/re-publish after valid signing, or downgrade assets; treat as non-distributable meanwhile |
 | P1 | Vazirmatn OFL attribution missing; font metadata empty | `res/font/` | Owner confirms provenance; add OFL notice (§3.1) |
 | P1 | WAV provenance undocumented | `res/raw/` | Owner confirms origin (§3.2) |
 | P2 | `contentVersion` field on content records is only a Kotlin default, not authored per record | `assets/content/*.json`, `Content.kt` | Backfill in next content-pack version (non-blocking) |
