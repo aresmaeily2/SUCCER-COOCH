@@ -1,0 +1,40 @@
+# Release-notes configuration (Phase 10).
+# Used when the owner creates a GitHub Release after the gates in
+# docs/RELEASE_READINESS.md pass. Categories map conventional commits.
+changelog:
+  exclude:
+    labels:
+      - "chore"
+    authors:
+      - "dependabot[bot]"
+      - "github-actions[bot]"
+  categories:
+    - title: "Security & child safety"
+      labels:
+        - "security"
+        - "child-safety"
+    - title: "Adaptive engine & learning"
+      labels:
+        - "engine"
+        - "adaptive"
+    - title: "New features"
+      labels:
+        - "feat"
+        - "enhancement"
+    - title: "Fixed bugs"
+      labels:
+        - "fix"
+        - "bug"
+    - title: "Tests & CI"
+      labels:
+        - "test"
+        - "ci"
+    - title: "Documentation"
+      labels:
+        - "docs"
+    - title: "Dependency updates"
+      labels:
+        - "dependencies"
+    - title: "Other changes"
+      labels:
+        - "*"

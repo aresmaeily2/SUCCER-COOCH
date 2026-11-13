@@ -1,0 +1,30 @@
+Football IQ Kids - fresh full unit test run (branch owner-review/p0-11-delivery, base 612027f = 89c26ce + evidence)
+Suite files: 
+  com.footballiq.kids.acceptance.AcceptanceScenarioTraceTest: tests=6 failures=0 errors=0 skipped=0
+  com.footballiq.kids.content.ContentValidatorTest: tests=7 failures=0 errors=0 skipped=0
+  com.footballiq.kids.engine.AdaptiveEngineTest: tests=10 failures=0 errors=0 skipped=0
+  com.footballiq.kids.engine.AssessmentSemanticsTest: tests=6 failures=0 errors=0 skipped=0
+  com.footballiq.kids.engine.EnvironmentPlanTest: tests=7 failures=0 errors=0 skipped=0
+  com.footballiq.kids.engine.GameEnvironmentTest: tests=7 failures=0 errors=0 skipped=0
+  com.footballiq.kids.engine.PlanGeneratorTest: tests=6 failures=0 errors=0 skipped=0
+  com.footballiq.kids.engine.PromotionPolicyTest: tests=6 failures=0 errors=0 skipped=0
+  com.footballiq.kids.engine.SessionResumeTest: tests=9 failures=0 errors=0 skipped=0
+  com.footballiq.kids.motivation.AchievementEngineTest: tests=8 failures=0 errors=0 skipped=0
+  com.footballiq.kids.motivation.AdaptiveDifficultyTest: tests=7 failures=0 errors=0 skipped=0
+  com.footballiq.kids.motivation.CoachFeedbackTest: tests=7 failures=0 errors=0 skipped=0
+  com.footballiq.kids.motivation.MotivationFlowTest: tests=4 failures=0 errors=0 skipped=0
+  com.footballiq.kids.motivation.PlayerJourneyTest: tests=5 failures=0 errors=0 skipped=0
+  com.footballiq.kids.motivation.ProgressTracksTest: tests=6 failures=0 errors=0 skipped=0
+  com.footballiq.kids.parent.ParentAuthFlowTest: tests=13 failures=0 errors=0 skipped=0
+  com.footballiq.kids.settings.SettingsPinSecurityTest: tests=13 failures=0 errors=0 skipped=0
+  com.footballiq.kids.settings.SettingsSoundTest: tests=5 failures=0 errors=0 skipped=0
+  com.footballiq.kids.storage.AssessmentStorageTest: tests=6 failures=0 errors=0 skipped=0
+  com.footballiq.kids.storage.DatabaseMigrationTest: tests=3 failures=0 errors=0 skipped=0
+  com.footballiq.kids.storage.ProfileSessionFlowTest: tests=6 failures=0 errors=0 skipped=0
+  com.footballiq.kids.storage.SessionResumeFlowTest: tests=3 failures=0 errors=0 skipped=0
+  com.footballiq.kids.ui.AnimationLayoutTest: tests=9 failures=0 errors=0 skipped=0
+  com.footballiq.kids.ui.PersianRtlUiTest: tests=2 failures=0 errors=0 skipped=0
+  com.footballiq.kids.ui.parent.ParentGateUiTest: tests=6 failures=0 errors=0 skipped=0
+  com.footballiq.kids.ui.prototype.PrototypeAnimationVideoTest: tests=1 failures=0 errors=0 skipped=0
+  com.footballiq.kids.ui.prototype.PrototypeRenderTest: tests=3 failures=0 errors=0 skipped=0
+TOTAL: tests=171 failures=0 errors=0 skipped=0

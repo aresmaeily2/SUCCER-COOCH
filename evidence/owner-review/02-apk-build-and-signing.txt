@@ -1,0 +1,44 @@
+# Owner-review delivery - FRESH builds from commit 612027f (base tree 89c26ce, untouched) - branch owner-review/p0-11-delivery
+
+== build tree ==
+612027f3220378a605f5cfaba3cd4b4bf082c041 (tip of origin/audit-fixes; contains 89c26ce2d9042628ec006843bda969c26cd5fad5)
+local branch: owner-review/p0-11-delivery -> 612027f ; working tree clean at build time
+main (6d8c3b8) and tag v1.0.0 untouched; PR #1 stays unmerged
+
+== fresh full unit test run (JVM) ==
+suite files: 27 (XML results parsed programmatically)
+TOTAL: tests=171 failures=0 errors=0 skipped=0
+note: previous acceptance evidence recorded 170; this fresh run on the same
+tree executes 171 green tests (count taken from JUnit XML, not from memory)
+
+== lint (lintDebug) ==
+0 errors, 58 warnings  (report: app/build/reports/lint-results-debug.txt)
+
+== RELEASE APK (signed, installable) ==
+file: app/build/outputs/apk/release/app-release.apk
+size: 12503847 bytes (byte-identical size to the P0-11 acceptance build of 2026-10-31)
+SHA-256 (file): ada7244ca7a5ea2bb98170884969b71a498a03bf88b45407dbd6b4e8f95eddbf
+package: com.footballiq.kids  versionCode=2  versionName=1.0.1
+minSdk: 26 (Android 8.0)   targetSdk/compileSdk: 35
+signing: apksigner verify = Verifies, scheme v2 = true (v1/v3/v3.1/v4 false)
+Signer cert DN: CN=Football IQ Kids, OU=Family, O=Aresmaeily, C=IR
+Signer cert SHA-256: b32fff3113ebd585703600a6de51ebc46bf493c7b955ee117c95a459fe30a7f1
+  -> IDENTICAL cert to P0-10/P0-11 evidence (b32fff31...) => same key, update-compatible
+keystore provenance: /home/z/my-project/download/release-signing/football-iq-release.keystore
+  (outside the repo, gitignored since P0-9 / commit b6d325f; not printed here)
+file SHA-256 differs from the 2026-10-31 evidence file (22fe0253...) because the
+signature block embeds a fresh timestamp; the signing CERT is identical.
+
+== DEBUG APK ==
+file: app/build/outputs/apk/debug/app-debug.apk
+size: 18806588 bytes
+SHA-256 (file): b2a8bce5f7dc6dfb930e9b2518fdfcb41b90fc59e149c9ef07f1836854f2a19a
+signed with the standard Android debug key (C=US, O=Android, CN=Android Debug)
+
+== permissions (release APK, aapt2 dump badging) ==
+uses-permission: com.footballiq.kids.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION  (self-declared, AndroidX requirement)
+NO INTERNET, NO CAMERA, NO STORAGE, NO LOCATION - the app is fully offline.
+
+== environment of this build ==
+Linux sandbox, 2 x64 cores, no KVM, 3.9GB RAM, OpenJDK 21.0.13 (Temurin at /home/z/jdk-21),
+Android SDK r+/platforms;android-35/build-tools;34.0.0, Gradle 8.10.2 wrapper, AGP 8.7.2.

@@ -1,0 +1,6 @@
+_blank:
+  - name: Child-safety or security concern
+    about: >-
+      Anything that could put children at risk or expose their data — use
+      private security reporting instead of a public issue (see SECURITY.md).
+    labels: []

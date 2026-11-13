@@ -106,6 +106,19 @@ android {
             // Audit fix (P0): no debug fallback. Without signing inputs the
             // release APK stays unsigned and must not be distributed.
         }
+        // Engineering audit (this round): the three required variants are
+        // explicit. "internal" is the QA build — release-grade code paths
+        // (initWith release) but signed with the DEBUG key, a distinct
+        // applicationId (installs next to production) and a version suffix.
+        // It is for internal devices only and must never reach any store.
+        create("internal") {
+            initWith(getByName("release"))
+            isDebuggable = true
+            applicationIdSuffix = ".internal"
+            versionNameSuffix = "-internal"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -120,6 +133,31 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all { test ->
+                // Opt-in switch for the acceptance/Owner-video suites (see
+                // acceptance/OwnerVideoBase.kt): they render thousands of PNG
+                // frames via Robolectric native graphics and are far too slow
+                // for every CI run, so the default run skips them (JUnit
+                // assumption). Enable with: ./gradlew testDebugUnitTest -PownerVideos=true
+                test.systemProperty(
+                    "owner.videos.enabled",
+                    providers.gradleProperty("ownerVideos").orElse("false").get(),
+                )
+                // Optional mirror for Robolectric's android-all runtime jars.
+                // Robolectric fetches these from Maven Central with its own
+                // resolver; on networks where Central rate-limits (HTTP 429)
+                // pass e.g. -ProbolectricRepo=https://maven.aliyun.com/repository/public
+                // (any Maven-layout mirror of Central works). Unset in CI.
+                val robolectricRepo: String =
+                    providers.gradleProperty("robolectricRepo").orElse("").get()
+                if (robolectricRepo.isNotEmpty()) {
+                    test.systemProperty("robolectric.dependency.repo.url", robolectricRepo)
+                    test.systemProperty("robolectric.dependency.repo.id", "robolectric-mirror")
+                }
+                test.testLogging {
+                    events("failed", "skipped")
+                }
+            }
         }
     }
     lint {

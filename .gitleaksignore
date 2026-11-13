@@ -1,0 +1,14 @@
+# Gitleaks ignore list (see .github/workflows/android-build.yml secret-scan job).
+#
+# Each entry is `commit:file:rule:line`. A finding is only ignore-listed with a
+# written justification here; anything else that gitleaks flags must be treated
+# as a real secret and handled (rotate/revoke, then purge from history).
+#
+# 89c26ce2...:evidence/p0-11/02-apk-signing.txt:generic-api-key:9
+#   FALSE POSITIVE - the flagged 64-hex string is the SHA-256 digest of the
+#   release-signing CERTIFICATE (output of `apksigner verify --print-certs`).
+#   A certificate fingerprint is a public identifier that is derivable from any
+#   distributed APK; it is not a credential, key material or password. The
+#   actual keystore and its passwords are git-ignored and never committed
+#   (docs/release-signing.md).
+89c26ce2d9042628ec006843bda969c26cd5fad5:evidence/p0-11/02-apk-signing.txt:generic-api-key:9

@@ -6,6 +6,19 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Phase-8 additions (engineering audit): three parallel jobs extend the build -
+#   analyze   : Kotlin static analysis (detekt, committed config + baseline)
+#   security  : secret scanning (gitleaks) over the full git history
+#   dependency: dependency resolution check + dependency-graph submission for
+#               GitHub advisory scanning
+# None of them require signing secrets; the release-signing policy of the
+# `build` job is unchanged (no secrets -> unsigned APK + warning, never
+# debug-signed). The internal QA build (assembleInternal) is verified by the
+# same Gradle configuration pass as assembleDebug.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -142,3 +155,124 @@ jobs:
         with:
           name: football-iq-kids-release-UNSIGNED
           path: app/build/outputs/apk/release/app-release-unsigned.apk
+
+  # ---------------------------------------------------------------------------
+  # Kotlin static analysis. detekt runs with the committed config
+  # (config/detekt.yml, deviations documented inline) and the committed
+  # baseline (config/detekt-baseline.xml, 64 recorded findings). Existing
+  # findings are visible and versioned; NEW findings fail this job.
+  # ---------------------------------------------------------------------------
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Run detekt (new findings fail the job)
+        run: |
+          curl -sSL -o /tmp/detekt-cli.jar \
+            "https://github.com/detekt/detekt/releases/download/v1.23.7/detekt-cli-1.23.7-all.jar"
+          java -jar /tmp/detekt-cli.jar \
+            --input app/src/main/java \
+            --config config/detekt.yml \
+            --build-upon-default-config \
+            --baseline config/detekt-baseline.xml \
+            --report sarif:detekt.sarif
+
+      - name: Archive detekt report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: detekt-report
+          path: detekt.sarif
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # Secret scanning over the full git history. Ignore list: .gitleaksignore
+  # (every entry carries a written justification - currently exactly one,
+  # a signing-certificate SHA-256 fingerprint flagged as generic-api-key,
+  # which is a public identifier, not a credential).
+  # ---------------------------------------------------------------------------
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history so leaks in past commits are found
+
+      - name: Run gitleaks
+        run: |
+          curl -sSL -o /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.24.0/gitleaks_8.24.0_linux_x64.tar.gz"
+          mkdir -p /tmp/gitleaks && tar xzf /tmp/gitleaks.tar.gz -C /tmp/gitleaks gitleaks
+          /tmp/gitleaks/gitleaks detect --source . --redact -f sarif -r /tmp/gitleaks.sarif
+          echo "gitleaks: no secrets found"
+
+      - name: Archive gitleaks report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-report
+          path: /tmp/gitleaks.sarif
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # Dependency verification. Step 1 proves the FULL declared dependency graph
+  # resolves (a missing/conflicting artifact fails CI even before compilation).
+  # Step 2 submits the dependency graph to GitHub for advisory scanning.
+  # NOTE: actions/dependency-review-action is intentionally NOT enabled here -
+  # it requires GitHub Advanced Security on a private repository; enable it
+  # (or rely on the advisory alerts from the submission below) once the
+  # repository becomes public (owner decision, docs/OPEN_SOURCE_AUDIT.md).
+  # ---------------------------------------------------------------------------
+  dependency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: gradle
+
+      - name: Verify Android SDK toolchain
+        run: |
+          SDKM="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n1)"
+          if [ -z "$SDKM" ]; then
+            echo "sdkmanager not found under $ANDROID_HOME/cmdline-tools"
+            exit 1
+          fi
+          TOOLBIN="$(cd "$(dirname "$SDKM")" && pwd)"
+          echo "$TOOLBIN" >> "$GITHUB_PATH"
+
+      - name: Install exact SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Resolve full dependency graph (failure = broken dependency set)
+        run: |
+          ./gradlew :app:dependencies \
+            --configuration debugRuntimeClasspath \
+            --console=plain > dependency-graph.txt
+          ./gradlew :app:dependencies \
+            --configuration debugUnitTestRuntimeClasspath \
+            --console=plain >> dependency-graph.txt
+
+      - name: Archive dependency graph
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-graph
+          path: dependency-graph.txt
+          if-no-files-found: warn
+
+      - name: Submit dependency graph for advisory scanning
+        uses: gradle/actions/dependency-submission@v4

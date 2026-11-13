@@ -1,0 +1,66 @@
+# detekt configuration for Football IQ Kids (introduced by the engineering audit).
+#
+# Philosophy: detekt runs as its own CI job (see .github/workflows/android-build.yml)
+# and must stay green while still catching NEW problems. The rules below are
+# tuned for a Jetpack Compose, Persian-language UI codebase; the justification
+# for every deviation from the detekt defaults is documented inline. Genuine
+# findings that we chose NOT to silence are recorded in
+# config/detekt-baseline.xml — new occurrences of those rules still fail CI.
+
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+  warningsAsErrors: false
+
+processors:
+  active: true
+
+console-reports:
+  active: true
+
+comments:
+  CommentOverPrivateProperty:
+    active: false
+
+naming:
+  FunctionNaming:
+    # Compose composables are PascalCase by design (Jetpack Compose API style);
+    # only non-composable functions keep the camelCase rule.
+    ignoreAnnotated: ['Composable']
+  MatchingDeclarationName:
+    # Entities.kt / Daos.kt / Migrations.kt intentionally hold several related
+    # declarations per file (single small tables/types); tracked in baseline.
+    active: true
+
+style:
+  MagicNumber:
+    # A Compose design-system file is full of color (0xFF...) and animation
+    # literals; named-constant refactoring of 340+ color tokens would not
+    # improve readability. Palette tokens live in theme files instead.
+    active: false
+  MaxLineLength:
+    # UI copy is Persian; a 300-character sentence is one string literal and
+    # breaking it would hurt the source text. Line length is not a useful
+    # signal here (ktlint would be the tool to revisit if adopted).
+    active: false
+  ReturnCount:
+    # AdaptiveEngine.decide is a documented rule chain - one early return per
+    # rule IS the design (see docs/ARCHITECTURE.md section 3).
+    active: true
+    max: 8
+  UnusedParameter:
+    # active with a baseline: the recorded occurrences are navigation-contract
+    # parameters reserved by the call sites (kept in detekt-baseline.xml so
+    # new unused parameters still fail CI).
+    active: true
+  MayBeConst:
+    active: true
+
+exceptions:
+  TooGenericExceptionCaught:
+    # active with a baseline: the 5 recorded catches are ViewModel save-path
+    # guards that must never crash a child's session; narrowing them is a
+    # tracked improvement, new broad catches still fail CI.
+    active: true

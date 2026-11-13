@@ -55,10 +55,10 @@ fun zoneContainerColor(level: Int): Color = when (level) {
  * user's "animations" setting (Reduce-Motion support) - see CoachCharacter.
  */
 object Motion {
-    val Instant = 120
-    val Fast = 220
-    val Normal = 380
-    val Celebrate = 900
+    const val Instant = 120
+    const val Fast = 220
+    const val Normal = 380
+    const val Celebrate = 900
 
     val EasingStandard: Easing = FastOutSlowInEasing
     /** Gentle deceleration used for entrance of content blocks. */
@@ -68,7 +68,7 @@ object Motion {
     val SpringSoft = spring<Float>(dampingRatio = 0.9f, stiffness = Spring.StiffnessLow)
 
     /** Stagger step for list/card entrances. */
-    val StaggerStepMs = 60
+    const val StaggerStepMs = 60
 
     // spacing tokens
     val SpaceXs: Dp = 4.dp

@@ -1,0 +1,70 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ComplexCondition:AdaptiveEngine.kt$AdaptiveEngine$gameSessions.isNotEmpty() &amp;&amp; practiceSessions.isNotEmpty() &amp;&amp; avgGame &lt; avgPractice - GAME_GAP &amp;&amp; avgGame &lt; GAME_FAIL_RATE</ID>
+    <ID>ComplexCondition:TrainingRepository.kt$TrainingRepository$weekDone &amp;&amp; state != null &amp;&amp; state.currentWeek == session.week &amp;&amp; state.currentWeek &lt; 12</ID>
+    <ID>CyclomaticComplexMethod:AchievementEngine.kt$AchievementEngine$fun evaluate( sessions: List&lt;SessionResult&gt;, progressBySkill: Map&lt;String, SkillProgress&gt;, currentWeek: Int, alreadyUnlocked: Set&lt;String&gt;, skillLevelOf: (String) -&gt; Int?, skillTitleOf: (String) -&gt; String, ): List&lt;AchievementDef&gt;</ID>
+    <ID>CyclomaticComplexMethod:AdaptiveDifficulty.kt$AdaptiveDifficultyEngine$fun decide(current: DifficultyState, window: AttemptWindow): DifficultyDecision</ID>
+    <ID>CyclomaticComplexMethod:AdaptiveEngine.kt$AdaptiveEngine$fun decide( skillId: String, progress: SkillProgress, recentSessionsForSkill: List&lt;SessionResult&gt;, ): EngineDecision</ID>
+    <ID>CyclomaticComplexMethod:CoachCharacter.kt$private fun DrawScope.drawCoach(mood: CoachMood, eyesClosed: Boolean)</ID>
+    <ID>CyclomaticComplexMethod:CoachFeedback.kt$CoachFeedback$fun message(event: CoachEvent, facts: FeedbackFacts, lastUsed: MutableMap&lt;CoachEvent, String&gt;): CoachMessage</ID>
+    <ID>CyclomaticComplexMethod:Components.kt$@Composable fun MotionDiagram( animation: MotionAnimation?, playing: Boolean, modifier: Modifier = Modifier, /** P0-11: playback speed multiplier (0.5f = slow motion for technique study). */ speed: Float = 1f, )</ID>
+    <ID>CyclomaticComplexMethod:ContentValidator.kt$ContentValidator$fun validate(pack: ContentPack)</ID>
+    <ID>CyclomaticComplexMethod:ExerciseDetailScreen.kt$@Composable fun ExerciseDetailScreen( container: AppContainer, exerciseId: String, onBack: () -&gt; Unit, onStartSession: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:HomeScreen.kt$@Composable fun HomeScreen( container: AppContainer, onStartSession: () -&gt; Unit, onOpenAcademy: () -&gt; Unit, onOpenExercise: (String) -&gt; Unit, onOpenLesson: (String) -&gt; Unit, onOpenProgress: () -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:LessonDetailScreen.kt$@Composable fun LessonDetailScreen( container: AppContainer, lessonId: String, onBack: () -&gt; Unit, onOpenExercise: (String) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:OnboardingScreen.kt$@Composable fun OnboardingScreen( onFinish: () -&gt; Unit, container: AppContainer, )</ID>
+    <ID>CyclomaticComplexMethod:ParentScreen.kt$@Composable private fun ParentDashboardContent(state: ParentUiState, viewModel: ParentViewModel, onBack: () -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:PlanGenerator.kt$PlanGenerator$fun generate( profile: PlayerProfile, content: ContentPack, state: LearningState, context: Environment = profile.defaultEnvironment, ): TodayPlan</ID>
+    <ID>CyclomaticComplexMethod:ProgressScreen.kt$@Composable fun ProgressScreen( container: AppContainer, onBack: () -&gt; Unit, onOpenParent: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:SessionScreen.kt$@Composable fun SessionScreen( container: AppContainer, onFinished: () -&gt; Unit, onOpenExercise: (String) -&gt; Unit, )</ID>
+    <ID>LongMethod:AcademyScreen.kt$@Composable fun AcademyScreen( container: AppContainer, onBack: () -&gt; Unit, onOpenSkill: (String) -&gt; Unit, )</ID>
+    <ID>LongMethod:AchievementEngine.kt$AchievementEngine$fun evaluate( sessions: List&lt;SessionResult&gt;, progressBySkill: Map&lt;String, SkillProgress&gt;, currentWeek: Int, alreadyUnlocked: Set&lt;String&gt;, skillLevelOf: (String) -&gt; Int?, skillTitleOf: (String) -&gt; String, ): List&lt;AchievementDef&gt;</ID>
+    <ID>LongMethod:AdaptiveEngine.kt$AdaptiveEngine$fun decide( skillId: String, progress: SkillProgress, recentSessionsForSkill: List&lt;SessionResult&gt;, ): EngineDecision</ID>
+    <ID>LongMethod:AssessmentScreen.kt$@Composable fun AssessmentScreen( container: AppContainer, assessmentId: String, onBack: () -&gt; Unit, onSaved: () -&gt; Unit, )</ID>
+    <ID>LongMethod:CoachCharacter.kt$private fun DrawScope.drawCoach(mood: CoachMood, eyesClosed: Boolean)</ID>
+    <ID>LongMethod:Components.kt$@Composable fun MotionDiagram( animation: MotionAnimation?, playing: Boolean, modifier: Modifier = Modifier, /** P0-11: playback speed multiplier (0.5f = slow motion for technique study). */ speed: Float = 1f, )</ID>
+    <ID>LongMethod:ExerciseDetailScreen.kt$@Composable fun ExerciseDetailScreen( container: AppContainer, exerciseId: String, onBack: () -&gt; Unit, onStartSession: () -&gt; Unit, )</ID>
+    <ID>LongMethod:HomeScreen.kt$@Composable fun HomeScreen( container: AppContainer, onStartSession: () -&gt; Unit, onOpenAcademy: () -&gt; Unit, onOpenExercise: (String) -&gt; Unit, onOpenLesson: (String) -&gt; Unit, onOpenProgress: () -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>LongMethod:LessonDetailScreen.kt$@Composable fun LessonDetailScreen( container: AppContainer, lessonId: String, onBack: () -&gt; Unit, onOpenExercise: (String) -&gt; Unit, )</ID>
+    <ID>LongMethod:MotivationRepository.kt$MotivationRepository$suspend fun onSessionCompleted( sessionId: Long, promoted: Boolean, skillLevelOf: (String) -&gt; Int?, skillTitleOf: (String) -&gt; String, ): SessionOutcome</ID>
+    <ID>LongMethod:NavGraph.kt$@Composable fun FootballIQNavGraph()</ID>
+    <ID>LongMethod:OnboardingScreen.kt$@Composable fun OnboardingScreen( onFinish: () -&gt; Unit, container: AppContainer, )</ID>
+    <ID>LongMethod:ParentScreen.kt$@Composable private fun ParentDashboardContent(state: ParentUiState, viewModel: ParentViewModel, onBack: () -&gt; Unit)</ID>
+    <ID>LongMethod:PlanGenerator.kt$PlanGenerator$fun generate( profile: PlayerProfile, content: ContentPack, state: LearningState, context: Environment = profile.defaultEnvironment, ): TodayPlan</ID>
+    <ID>LongMethod:ProgressScreen.kt$@Composable fun ProgressScreen( container: AppContainer, onBack: () -&gt; Unit, onOpenParent: () -&gt; Unit, )</ID>
+    <ID>LongMethod:SessionScreen.kt$@Composable fun SessionScreen( container: AppContainer, onFinished: () -&gt; Unit, onOpenExercise: (String) -&gt; Unit, )</ID>
+    <ID>LongMethod:SessionScreen.kt$@Composable private fun ExerciseStep( exercise: Exercise, label: String, showRating: Boolean, onOpenExercise: (String) -&gt; Unit, onNext: (reps: Int, success: Float, difficulty: Difficulty, help: Boolean) -&gt; Unit, )</ID>
+    <ID>LongMethod:SettingsScreen.kt$@Composable fun SettingsScreen( container: AppContainer, onBack: () -&gt; Unit, onProfileDeleted: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:AchievementEngine.kt$AchievementEngine$( sessions: List&lt;SessionResult&gt;, progressBySkill: Map&lt;String, SkillProgress&gt;, currentWeek: Int, alreadyUnlocked: Set&lt;String&gt;, skillLevelOf: (String) -&gt; Int?, skillTitleOf: (String) -&gt; String, )</ID>
+    <ID>LongParameterList:HomeScreen.kt$( container: AppContainer, onStartSession: () -&gt; Unit, onOpenAcademy: () -&gt; Unit, onOpenExercise: (String) -&gt; Unit, onOpenLesson: (String) -&gt; Unit, onOpenProgress: () -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:MotivationComponents.kt$( stage: JourneyStage, stageProgress: Float, masteredCount: Int, totalStages: Int, modifier: Modifier = Modifier, animate: Boolean = true, )</ID>
+    <ID>LongParameterList:MotivationComponents.kt$( title: String, subtitle: String, level: Int, identityColor: Color, containerColor: Color, masteryDots: Int, // 0..3 from the real assessment score unlocked: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:SessionResume.kt$SessionResume$( warmupId: String?, exerciseIds: List&lt;String&gt;, gameId: String?, cooldownId: String?, savedExerciseIds: Set&lt;String&gt;, gameApplied: Boolean, )</ID>
+    <ID>LongParameterList:TrainingRepository.kt$TrainingRepository$( assessmentId: String, skillId: String, score: Int, source: DataSource, confidence: Confidence, note: String?, )</ID>
+    <ID>LongParameterList:TrainingRepository.kt$TrainingRepository$( week: Int, sessionType: String, skillId: String, title: String, context: Environment, reasons: List&lt;String&gt;, lessonId: String?, gameId: String?, exerciseIds: List&lt;String&gt;, )</ID>
+    <ID>MatchingDeclarationName:NavGraph.kt$Routes</ID>
+    <ID>MatchingDeclarationName:OnboardingScreen.kt$OnboardingViewModel : ViewModel</ID>
+    <ID>NestedBlockDepth:ContentValidator.kt$ContentValidator$fun validate(pack: ContentPack)</ID>
+    <ID>ReturnCount:AdaptiveEngine.kt$AdaptiveEngine$fun decide( skillId: String, progress: SkillProgress, recentSessionsForSkill: List&lt;SessionResult&gt;, ): EngineDecision</ID>
+    <ID>SpreadOperator:FootballIQDatabase.kt$FootballIQDatabase.Companion$(*Migrations.ALL)</ID>
+    <ID>TooGenericExceptionCaught:HomeScreen.kt$HomeViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SessionScreen.kt$SessionViewModel$e: Exception</ID>
+    <ID>TooManyFunctions:Components.kt$com.footballiq.kids.ui.components.Components.kt</ID>
+    <ID>TooManyFunctions:Daos.kt$MotivationDao</ID>
+    <ID>TooManyFunctions:Daos.kt$SessionDao</ID>
+    <ID>TooManyFunctions:MotivationRepository.kt$MotivationRepository</ID>
+    <ID>TooManyFunctions:ParentScreen.kt$ParentViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:SettingsRepository.kt$SettingsRepository</ID>
+    <ID>TooManyFunctions:TrainingRepository.kt$TrainingRepository</ID>
+    <ID>UnusedParameter:AchievementEngine.kt$AchievementEngine$skillLevelOf: (String) -&gt; Int?</ID>
+    <ID>UnusedParameter:HomeScreen.kt$onOpenExercise: (String) -&gt; Unit</ID>
+    <ID>UnusedParameter:MotivationComponents.kt$level: Int</ID>
+    <ID>UnusedParameter:ParentReportBuilder.kt$ParentReportBuilder$totalMinutes: Int</ID>
+    <ID>UnusedParameter:SessionScreen.kt$showRating: Boolean</ID>
+    <ID>UnusedParameter:SettingsScreen.kt$onProfileDeleted: () -&gt; Unit</ID>
+    <ID>UnusedPrivateProperty:HomeScreen.kt$val mastered = progressRecord?.assessed == true &amp;&amp; score.value &gt;= 2</ID>
+    <ID>UseCheckOrError:ContentValidator.kt$ContentValidator$throw IllegalStateException( "Content pack invalid (${errors.size} issues): ${errors.take(10).joinToString("; ")}" )</ID>
+  </CurrentIssues>
+</SmellBaseline>
