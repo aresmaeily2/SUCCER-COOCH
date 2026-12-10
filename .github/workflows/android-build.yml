@@ -275,4 +275,4 @@ jobs:
           if-no-files-found: warn
 
       - name: Submit dependency graph for advisory scanning
-        uses: gradle/actions/dependency-submission@v4
+        uses: gradle/actions/dependency-submission@v6
