@@ -84,7 +84,7 @@ jobs:
 
       - name: Archive test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unit-test-results
           path: app/build/reports/tests/testDebugUnitTest/
@@ -92,7 +92,7 @@ jobs:
 
       - name: Archive lint report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lint-report
           path: app/build/reports/lint-results-debug.html
@@ -137,21 +137,21 @@ jobs:
           fi
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: football-iq-kids-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload signed release APK
         if: env.SIGNED_RELEASE == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: football-iq-kids-release-signed
           path: app/build/outputs/apk/release/app-release.apk
 
       - name: Upload unsigned release APK
         if: env.SIGNED_RELEASE == 'false'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: football-iq-kids-release-UNSIGNED
           path: app/build/outputs/apk/release/app-release-unsigned.apk
@@ -186,7 +186,7 @@ jobs:
 
       - name: Archive detekt report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: detekt-report
           path: detekt.sarif
@@ -215,7 +215,7 @@ jobs:
 
       - name: Archive gitleaks report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gitleaks-report
           path: /tmp/gitleaks.sarif
@@ -268,7 +268,7 @@ jobs:
 
       - name: Archive dependency graph
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dependency-graph
           path: dependency-graph.txt
